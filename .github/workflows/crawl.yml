@@ -46,6 +46,9 @@ jobs:
             echo "Sem alterações — nada a commitar"
           else
             git commit -m "chore: crawl $(date -u +%Y-%m-%d) — atualização de editais"
+            # Um push na main durante a coleta rejeitaria o push; traz os commits
+            # novos e, em conflito nos dados, fica com o resultado desta coleta.
+            git pull --rebase -X theirs
             git push
           fi
 
