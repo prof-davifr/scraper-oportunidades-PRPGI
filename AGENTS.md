@@ -30,7 +30,7 @@ No lockfile exists; dependencies are tracked in `requirements.txt`.
   - CAPES: program pages + direct PDF links (extracts date from SEI filename `DDMMYYYY_...`; records still without date get the PDF creation date via `crawler/pdf_utils.backfill_pdf_dates`, up to 120 per run — gov.br serves the PDF only at `<link>/@@download/file`).
   - CNPq: gov.br chamadas abertas (`#content div.item`) — title, "Publicado em" (date), "Inscrições" (deadline).
   - FINEP: REST API `/o/c/chamadapublicas`, filters `situacao.key == "aberta"`; `dataDePublicacao` → date. Calls published before 2025 (`MIN_PUBLICATION_YEAR`) are skipped and purged from the DB each run.
-  - FAPESB: WordPress REST API (`wp-json/wp/v2/posts`, category "Edital"); deadlines best-effort from page prose/PDF cronograma (pypdf). The "⏰ Início/Encerramento" widget is a fixed template — do NOT use it.
+  - FAPESB: WordPress REST API (`wp-json/wp/v2/posts`, category "Edital"); deadlines best-effort from page prose/PDF cronograma (pypdf). The "⏰ Início/Encerramento" widget is a fixed template — do NOT use it. Posts that also have a news category (9 Noticia / 10 Destaque) and REDA staff selections are skipped and purged from the DB (`db.delete_matching`).
   - SETEC: gov.br/MEC editais pages by year; extracts edital blocks (`<p>` title + `<ul>` annexes), one record per edital with real title; `_clean_title` removes nav/anexo noise. CAPTCHA retry via `crawler/http_utils.py`. No date on the page: PDF creation date via `backfill_pdf_dates` (same as CAPES).
 - **HTTP**: `crawler/http_utils.py` — `fetch_text` with retry/backoff and CAPTCHA detection ("human visitor", "Acesso Temporariamente Interrompido"). Use it in new parsers.
 - **Consolidation**: `crawler/consolidate.py` groups documents of the same edital (number/type/year) in exports.
@@ -56,7 +56,7 @@ No lockfile exists; dependencies are tracked in `requirements.txt`.
 - **Government sites are unreliable / CAPTCHA intermitente**: `gov.br` and `finep.gov.br` are slow, may return 5xx, and occasionally serve a CAPTCHA page ("human visitor"). `fetch_text` retries; parsers return 0 results gracefully when all attempts are blocked.
 - **SETEC (`gov.br/mec`)**: after several accesses it may block for minutes — rerun later.
 - **MCTI (removido)**: a página de editais passou a exigir login gov.br (302 → `require_login`) e o link de referência virou 404 — parser removido do sistema em 04/08/2026. Reavaliar se o MCTI voltar a publicar listagem pública.
-- **Tests/lint**: pytest (71 tests) and CI (lint+test+build-windows); `ruff check .` and `ruff format --check .` are clean. CI also runs weekly (cron) and by `workflow_dispatch`, because the bot's push does not trigger workflows.
+- **Tests/lint**: pytest (73 tests) and CI (lint+test+build-windows); `ruff check .` and `ruff format --check .` are clean. CI also runs weekly (cron) and by `workflow_dispatch`, because the bot's push does not trigger workflows.
 - **Deploy automático**: o `crawl.yml` roda em IP de datacenter (Azure) — `gov.br` pode bloquear; o job aceita resultado parcial e o site mantém a última versão boa. Rodada manual via `workflow_dispatch`.
 - **Dependency manifest**: runtime deps in `requirements.txt` (httpx, beautifulsoup4, pandas, openpyxl, pypdf) and `pyproject.toml`.
 

@@ -196,6 +196,23 @@ class OpportunityDatabase:
             conn.commit()
             return cur.rowcount
 
+    def delete_matching(self, institution: str, predicate) -> int:
+        """Apaga registros da instituição para os quais `predicate(title, link)` é verdadeiro.
+
+        Retorna quantos saíram.
+        """
+        with sqlite3.connect(self.db_path) as conn:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT id, title, link FROM opportunities WHERE institution = ?",
+                (institution,),
+            )
+            ids = [(i,) for i, title, link in cur.fetchall() if predicate(title or "", link or "")]
+            if ids:
+                cur.executemany("DELETE FROM opportunities WHERE id = ?", ids)
+                conn.commit()
+            return len(ids)
+
     def get_undated(self, institution: str, limit: int) -> list[tuple[int, str]]:
         """Até `limit` registros (id, link) da instituição sem data de publicação.
 

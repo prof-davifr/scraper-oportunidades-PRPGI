@@ -43,6 +43,14 @@ _DEADLINE_PATTERNS = (
 )
 _MIN_DEADLINE_YEAR = 2025
 
+# Notícias também recebem a categoria "Edital" (ex.: "Fapesb vence prêmio
+# nacional…" tem as categorias Edital + Noticia + Destaque). Post com categoria
+# de notícia não é edital: fica de fora e sai do banco.
+_NEWS_CATEGORIES = {9, 10}  # 9 = Noticia, 10 = Destaque (filha de Noticia)
+
+# Seleção de pessoal em regime REDA não é edital de fomento.
+_NOT_EDITAL_TITLE = re.compile(r"\bREDA\b")
+
 # PDFs que NÃO são o edital em si (erratas, retificações, resultados, anexos)
 _PDF_SKIP = re.compile(r"errata|retific|resultad|anexo", re.I)
 
@@ -125,6 +133,7 @@ class FapesbParser:
                 inserted_count = 0
                 duplicate_count = 0
                 error_count = 0
+                news_links: set[str] = set()
 
                 iterable = posts if item_limit is None else posts[:item_limit]
                 for post in iterable:
@@ -135,6 +144,11 @@ class FapesbParser:
                             continue
 
                         link = post.get("link", "")
+                        if _NEWS_CATEGORIES & set(post.get("categories") or ()):
+                            news_links.add(link)
+                            continue
+                        if _NOT_EDITAL_TITLE.search(title):
+                            continue
                         pub_date = (post.get("date") or "")[:10]
 
                         deadline = await self._fetch_deadline(client, link)
@@ -161,6 +175,17 @@ class FapesbParser:
                     except Exception as e:
                         error_count += 1
                         logger.exception("Error parsing FAPESB item: %s", e)
+
+                # Limpa notícias e não-editais que entraram antes do filtro
+                try:
+                    removed = db.delete_matching(
+                        self.institution,
+                        lambda t, lk: lk in news_links or bool(_NOT_EDITAL_TITLE.search(t)),
+                    )
+                    if isinstance(removed, int) and removed:
+                        logger.info("FAPESB: %s notícias/não-editais removidos do banco", removed)
+                except Exception:
+                    logger.exception("Falha ao remover notícias FAPESB do banco")
 
                 return {
                     "institution": self.institution,

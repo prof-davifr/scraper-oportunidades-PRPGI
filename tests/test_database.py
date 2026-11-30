@@ -135,6 +135,18 @@ class TestOpportunityDatabase:
             titles = {t for (t,) in conn.execute("SELECT title FROM opportunities")}
         assert titles == {"Recente", "Sem data", "Outra fonte"}
 
+    def test_delete_matching_only_touches_institution(self, tmp_db):
+        tmp_db.add_opportunity_with_result("FAPESB", "Notícia", "https://example.com/noticia")
+        tmp_db.add_opportunity_with_result("FAPESB", "Edital 1/2026", "https://example.com/edital")
+        tmp_db.add_opportunity_with_result("CAPES", "Notícia", "https://example.com/capes/noticia")
+
+        removed = tmp_db.delete_matching("FAPESB", lambda title, link: link.endswith("/noticia"))
+
+        assert removed == 1
+        with sqlite3.connect(tmp_db.db_path) as conn:
+            rows = set(conn.execute("SELECT institution, title FROM opportunities"))
+        assert rows == {("FAPESB", "Edital 1/2026"), ("CAPES", "Notícia")}
+
     def test_page_url_fills_on_duplicate(self, tmp_db):
         pdf = "https://example.com/edital.pdf"
         tmp_db.add_opportunity_with_result("CAPES", "Edital nº 1/2026", pdf)

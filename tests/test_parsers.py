@@ -308,6 +308,61 @@ class TestFapesbParser:
         assert calls[1].kwargs["pub_date"] == "2026-07-15"
 
     @pytest.mark.asyncio
+    async def test_parse_skips_and_purges_news(self):
+        from crawler.parsers.fapesb import FapesbParser
+
+        parser = FapesbParser(max_items=5)
+        mock_db = MagicMock()
+        mock_db.add_opportunity_with_result.return_value = "inserted"
+        mock_db.delete_matching.return_value = 1
+
+        news_link = "https://www.fapesb.ba.gov.br/fapesb-vence-premio-nacional/"
+        fake_posts = [
+            {
+                "title": {"rendered": "Fapesb vence prêmio nacional"},
+                "link": news_link,
+                "date": "2026-11-18T10:00:00",
+                "categories": [10, 1, 9],
+                "content": {"rendered": ""},
+            },
+            {
+                "title": {"rendered": "6ª Convocação de Aprovados – REDA 2026"},
+                "link": "https://www.fapesb.ba.gov.br/6a-convocacao-de-aprovados-reda-2026/",
+                "date": "2026-09-18T10:00:00",
+                "categories": [1],
+                "content": {"rendered": ""},
+            },
+            {
+                "title": {"rendered": "EDITAL FAPESB Nº 018/2026"},
+                "link": "https://www.fapesb.ba.gov.br/edital-fapesb-no-0182026/",
+                "date": "2026-07-03T10:00:00",
+                "categories": [11, 1],
+                "content": {"rendered": ""},
+            },
+        ]
+
+        mock_response = MagicMock()
+        mock_response.json = MagicMock(return_value=fake_posts)
+        mock_response.raise_for_status = MagicMock()
+
+        with patch("httpx.AsyncClient") as mock_client_cls:
+            mock_client = AsyncMock()
+            mock_client.__aenter__.return_value = mock_client
+            mock_client.get = AsyncMock(return_value=mock_response)
+            mock_client_cls.return_value = mock_client
+
+            await parser.parse(mock_db)
+
+        titles = [c.kwargs["title"] for c in mock_db.add_opportunity_with_result.call_args_list]
+        assert titles == ["EDITAL FAPESB Nº 018/2026"]
+
+        institution, predicate = mock_db.delete_matching.call_args.args
+        assert institution == "FAPESB"
+        assert predicate("Fapesb vence prêmio nacional", news_link)
+        assert predicate("6ª Convocação de Aprovados – REDA 2026", "https://x/")
+        assert not predicate("EDITAL FAPESB Nº 018/2026", "https://www.fapesb.ba.gov.br/edital/")
+
+    @pytest.mark.asyncio
     async def test_parse_handles_api_error(self):
         from crawler.parsers.fapesb import FapesbParser
 
