@@ -98,8 +98,8 @@
   </header>
   <div class="stats">
     <button class="btn-sobre" id="btnSobre" onclick="toggleSobre()" aria-expanded="false" aria-controls="sobrePanel">Sobre</button>
-    <span class="badge badge-total" data-inst="" onclick="filterByInst('')">Total: 226</span>
-    <button class="badge badge-capes" data-inst="CAPES" onclick="filterByInst('CAPES')">CAPES (96)</button><button class="badge badge-cnpq" data-inst="CNPq" onclick="filterByInst('CNPq')">CNPq (21)</button><button class="badge badge-fapesb" data-inst="FAPESB" onclick="filterByInst('FAPESB')">FAPESB (24)</button><button class="badge badge-finep" data-inst="FINEP" onclick="filterByInst('FINEP')">FINEP (33)</button><button class="badge badge-setec" data-inst="SETEC" onclick="filterByInst('SETEC')">SETEC (52)</button>
+    <span class="badge badge-total" data-inst="" onclick="filterByInst('')">Total: 227</span>
+    <button class="badge badge-capes" data-inst="CAPES" onclick="filterByInst('CAPES')">CAPES (96)</button><button class="badge badge-cnpq" data-inst="CNPq" onclick="filterByInst('CNPq')">CNPq (22)</button><button class="badge badge-fapesb" data-inst="FAPESB" onclick="filterByInst('FAPESB')">FAPESB (24)</button><button class="badge badge-finep" data-inst="FINEP" onclick="filterByInst('FINEP')">FINEP (33)</button><button class="badge badge-setec" data-inst="SETEC" onclick="filterByInst('SETEC')">SETEC (52)</button>
   </div>
   <section class="sobre-panel" id="sobrePanel" aria-labelledby="sobreTitle">
     <button class="sobre-close" onclick="toggleSobre()" aria-label="Fechar">✕</button>
@@ -131,8 +131,8 @@
     </select>
     <select id="filterStatus" onchange="filterTable()">
       <option value="abertos" selected>Esconder prazos encerrados</option>
-      <option value="">Incluir prazos encerrados (39)</option>
-      <option value="encerrados">Só prazos encerrados (39)</option>
+      <option value="">Incluir prazos encerrados (41)</option>
+      <option value="encerrados">Só prazos encerrados (41)</option>
     </select>
   </div>
   <div class="table-wrap">
@@ -147,11 +147,25 @@
         </tr>
       </thead>
       <tbody><tr class="recent" data-status="aberto">
+                <td class="inst">CNPq</td>
+                <td class="title"><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-38-2026/chamada-publica-cnpq-N-38-2026" target="_blank" rel="noopener">CHAMADA CNPq  N° 38/2026 - CIÊNCIA, TECNOLOGIA E INOVAÇÃO PARA ENFRENTAMENTO AO FEMINICÍDIO E ÀS VIOLÊNCIAS DE GÊNERO CONTRA AS MULHERES NO BRASIL</a></td>
+                <td class="pub">26/11/2026</td>
+                <td class="deadline">02/03/2027</td>
+                <td class="docs">—</td>
+            </tr>
+<tr class="recent" data-status="aberto">
                 <td class="inst">FINEP</td>
                 <td class="title"><a href="https://www.finep.gov.br/e/chamada-publica/222684/1171625" target="_blank" rel="noopener">Pesquisa Não Clínica e Clínica Estratégica para o SUS</a></td>
                 <td class="pub">25/11/2026</td>
                 <td class="deadline">03/04/2027</td>
                 <td class="docs">—</td>
+            </tr>
+<tr class="recent" data-status="aberto">
+                <td class="inst">SETEC</td>
+                <td class="title"><a href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais-1/edital-2023/SEI_MEC4659481Edital.pdf" target="_blank" rel="noopener">Edital nº 5/2024 - Seleção de propostas de novos Cursos Abertos, On-line e Massivos (MOOCs), desenvolvidos pela Rede Federa de Educação Profissional, Científica e Tecnológica, a serem disponibilizados na Plataforma APRENDA MAIS.</a> <a class="page-link" href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais/2024" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
+                <td class="pub">23/11/2026</td>
+                <td class="deadline">—</td>
+                <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais/2026/arquivos/edital-n-9-2026-republicacao-do-edital-n-5-2024.pdf" target="_blank" rel="noopener">Republicação do Edital nº 5/2024 - Atualização do cronograma do Anexo I, destinado à selecionar propostas de novos Cursos Abertos, On-line e Massivos (MOOCs), desenvolvidos pela RFEPCT, a serem disponibilizados na Plataforma Aprenda Mais.</a> <span class="docdate">(23/11/2026)</span></li></ul></details></td>
             </tr>
 <tr class="recent" data-status="aberto">
                 <td class="inst">CNPq</td>
@@ -237,7 +251,7 @@
                 <td class="deadline">—</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2904194_sei_2903303_edital_conjunto_26_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Estudo de Ingressantes das Licenciaturas - Edital CAPES/INEP nº 26/2026</a> <span class="docdate">(29/09/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2906989_sei_2906818_edital_conjunto_n__26_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Estudo de Ingressantes das Licenciaturas - Edital CAPES/INEP nº 26/2026 - Alteração</a> <span class="docdate">(05/10/2026)</span></li></ul></details></td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">FINEP</td>
                 <td class="title"><a href="https://www.finep.gov.br/e/chamada-publica/222684/1060260" target="_blank" rel="noopener">COOPERAMAIS Tecnologia - ICT</a></td>
                 <td class="pub">22/09/2026</td>
@@ -608,7 +622,7 @@
                 <td class="deadline">10/08/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">FINEP</td>
                 <td class="title"><a href="https://www.finep.gov.br/e/chamada-publica/222684/972778" target="_blank" rel="noopener">Subvenção Descentralizada Seleção de Parceiros em Fluxo Contínuo - Pró Amazônia Empreende</a></td>
                 <td class="pub">18/06/2026</td>
@@ -1314,13 +1328,6 @@
                 <td class="pub">07/05/2024</td>
                 <td class="deadline">—</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">3</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/20032024_Edital_2343766_SEI_2342530_Edital_05_2024.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 05/2024 - ProgramaCAPES/STIC-AMSUD, formato - pdf, 239kb</a> <span class="docdate">(20/03/2024)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/20032024_Edital_2343766_SEI_2342530_Edital_05_2024.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 05/2024 - ProgramaCAPES/MATH-AMSUD, formato - pdf, 239kb</a> <span class="docdate">(20/03/2024)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/07052024_Edital_2373417_SEI_2372656_Edital_05_2024.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração do Edital nº 05/2024 - ProgramaCAPES/MATH-AMSUD, formato - pdf, 57kb</a> <span class="docdate">(07/05/2024)</span></li></ul></details></td>
-            </tr>
-<tr data-status="aberto">
-                <td class="inst">SETEC</td>
-                <td class="title"><a href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais-1/edital-2023/SEI_MEC4659481Edital.pdf" target="_blank" rel="noopener">Edital nº 5/2024 - Seleção de propostas de novos Cursos Abertos, On-line e Massivos (MOOCs), desenvolvidos pela Rede Federa de Educação Profissional, Científica e Tecnológica, a serem disponibilizados na Plataforma APRENDA MAIS.</a> <a class="page-link" href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais/2024" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
-                <td class="pub">26/02/2024</td>
-                <td class="deadline">—</td>
-                <td class="docs">—</td>
             </tr>
 <tr data-status="aberto">
                 <td class="inst">CAPES</td>
