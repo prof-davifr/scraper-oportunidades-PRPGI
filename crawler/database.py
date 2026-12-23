@@ -14,6 +14,9 @@ STATUS_OPEN = "Aberta"
 STATUS_CLOSED = "Encerrada"
 STATUS_NO_DEADLINE = "Sem prazo"
 
+# Sem prazo informado, o edital sai da vista padrão depois deste tempo
+STALE_DAYS = 365
+
 # Ícone "abrir página" (seta para fora de uma caixa), herda a cor do link
 PAGE_ICON_SVG = (
     '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" '
@@ -42,6 +45,17 @@ def deadline_status(deadline, today: date | None = None) -> str:
     except ValueError:
         return STATUS_NO_DEADLINE
     return STATUS_CLOSED if d < (today or date.today()) else STATUS_OPEN
+
+
+def is_stale(publication_date, deadline, today: date | None = None) -> bool:
+    """Edital sem prazo lançado há mais de um ano: sem prazo ele nunca encerraria."""
+    if deadline_status(deadline, today) != STATUS_NO_DEADLINE:
+        return False
+    try:
+        published = date.fromisoformat(str(publication_date or "")[:10])
+    except ValueError:
+        return False
+    return ((today or date.today()) - published).days > STALE_DAYS
 
 
 class OpportunityDatabase:
@@ -364,12 +378,13 @@ class OpportunityDatabase:
         return csv_path, xlsx_path
 
     @staticmethod
-    def _row_attrs(recent: str, deadline, today: date | None) -> tuple[str, int]:
-        """Atributos do <tr>: classes (recent/expired) e data-status; e 1 se o prazo já passou."""
+    def _row_attrs(recent: str, pub_date, deadline, today: date | None) -> tuple[str, int]:
+        """Atributos do <tr>: classes (recent/expired) e data-status; e 1 se sai da vista padrão."""
         closed = deadline_status(deadline, today) == STATUS_CLOSED
         classes = [c for c in ("recent" if recent else "", "expired" if closed else "") if c]
         cls = f' class="{" ".join(classes)}"' if classes else ""
-        return f'{cls} data-status="{"encerrado" if closed else "aberto"}"', int(closed)
+        status = "encerrado" if closed else "antigo" if is_stale(pub_date, deadline, today) else "aberto"
+        return f'{cls} data-status="{status}"', int(status != "aberto")
 
     @staticmethod
     def _title_cell(safe_title: str, link: str, page_url) -> str:
@@ -395,8 +410,8 @@ class OpportunityDatabase:
                 expansível (coluna "Documentos").
             today: data de referência para marcar prazos encerrados (padrão: hoje).
 
-        Editais com prazo encerrado continuam no HTML, marcados como
-        encerrados e escondidos por padrão; o seletor "Situação" os mostra.
+        Editais com prazo encerrado, e os sem prazo lançados há mais de um ano,
+        continuam no HTML, escondidos por padrão; o seletor "Situação" os mostra.
         """
         closed_count = 0
         # Símbolo IFBA embutido como data URI (mantém o HTML standalone)
@@ -443,7 +458,7 @@ class OpportunityDatabase:
                     )
                 else:
                     docs_cell = "—"
-                row_attrs, closed = self._row_attrs(recent, deadline, today)
+                row_attrs, closed = self._row_attrs(recent, pub_date, deadline, today)
                 closed_count += closed
                 rows_html += f"""<tr{row_attrs}>
                 <td class="inst">{inst}</td>
@@ -485,7 +500,7 @@ class OpportunityDatabase:
                             recent = ' class="recent"'
                     except ValueError:
                         pass
-                row_attrs, closed = self._row_attrs(recent, deadline, today)
+                row_attrs, closed = self._row_attrs(recent, pub_date, deadline, today)
                 closed_count += closed
                 rows_html += f"""<tr{row_attrs}>
                 <td class="inst">{inst}</td>
@@ -633,9 +648,9 @@ class OpportunityDatabase:
       <option value="90">Últimos 90 dias</option>
     </select>
     <select id="filterStatus" onchange="filterTable()">
-      <option value="abertos" selected>Esconder prazos encerrados</option>
-      <option value="">Incluir prazos encerrados ({closed_count})</option>
-      <option value="encerrados">Só prazos encerrados ({closed_count})</option>
+      <option value="abertos" selected>Esconder encerrados e antigos sem prazo</option>
+      <option value="">Incluir encerrados e antigos ({closed_count})</option>
+      <option value="encerrados">Só encerrados e antigos ({closed_count})</option>
     </select>
   </div>
   <div class="table-wrap">
@@ -678,7 +693,7 @@ function filterTable() {{
     const matchTitle = !q || title.includes(q);
     const matchInst = !inst || rowInst === inst;
     const matchRecent = !days || (pubMs && (now - pubMs) <= days*dayMs);
-    const closed = r.dataset.status === 'encerrado';
+    const closed = r.dataset.status !== 'aberto';
     const matchStatus = !status || (status === 'encerrados' ? closed : !closed);
     r.style.display = matchTitle && matchInst && matchRecent && matchStatus ? '' : 'none';
   }});

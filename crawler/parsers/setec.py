@@ -30,6 +30,10 @@ _EDITAL_KEYWORDS = (
 )
 
 
+# A página lista editais desde 2016; os antigos não interessam a quem procura edital
+MIN_PUBLICATION_YEAR = 2025
+
+
 class SetecParser:
     def __init__(self, max_items: int | None = 200):
         self.base_url = "https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais"
@@ -37,12 +41,14 @@ class SetecParser:
         self.max_items = max_items
 
     def _get_year_links(self, soup: BeautifulSoup) -> list[str]:
-        # Links de ano ficam sob o caminho da secretaria (ex.: .../editais/2026)
+        # Links de ano ficam sob o caminho da secretaria (ex.: .../editais/2026).
+        # "anterior-a-2021" e os anos abaixo do corte ficam de fora.
         links = []
         seen = set()
-        for a in soup.select('a[href*="/editais/202"], a[href*="/editais/anterior-a-2021"]'):
+        for a in soup.select('a[href*="/editais/202"]'):
             href = a.get("href", "")
-            if href and href not in seen:
+            year = re.search(r"/editais/(20\d{2})", href)
+            if year and int(year.group(1)) >= MIN_PUBLICATION_YEAR and href not in seen:
                 seen.add(href)
                 links.append(href)
         return links

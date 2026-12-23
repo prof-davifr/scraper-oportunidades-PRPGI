@@ -391,6 +391,16 @@ class TestSetecParser:
         assert result["processed"] == 2
         assert result["new"] == 2
 
+    def test_year_links_start_in_2025(self):
+        from bs4 import BeautifulSoup
+
+        from crawler.parsers.setec import SetecParser
+
+        base = "https://www.gov.br/mec/editais/"
+        html = "".join(f'<a href="{base}{p}">{p}</a>' for p in ("2026", "2025", "2024", "2021", "anterior-a-2021"))
+        links = SetecParser()._get_year_links(BeautifulSoup(html, "html.parser"))
+        assert links == [f"{base}2026", f"{base}2025"]
+
 
 # ---- Config / Settings tests ----
 class TestConfig:

@@ -3,7 +3,7 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from crawler.database import deadline_status
+from crawler.database import deadline_status, is_stale
 
 TODAY = date(2026, 10, 18)
 
@@ -58,5 +58,31 @@ def test_html_marks_expired_rows(tmp_db, tmp_path, consolidate):
     assert html.count('data-status="encerrado"') == 1
     assert html.count('data-status="aberto"') == 2
     assert 'class="expired" data-status="encerrado"' in html
-    assert "Incluir prazos encerrados (1)" in html
+    assert "Incluir encerrados e antigos (1)" in html
     assert '<option value="abertos" selected>' in html
+
+
+@pytest.mark.parametrize(
+    ("published", "deadline", "expected"),
+    [
+        ("2025-10-17", "", True),
+        ("2025-10-18", "", False),
+        ("2016-05-12", None, True),
+        ("2016-05-12", "14/01/2027", False),
+        ("2016-05-12", "09/04/2026", False),
+        ("", "", False),
+        (None, None, False),
+    ],
+)
+def test_is_stale(published, deadline, expected):
+    assert is_stale(published, deadline, TODAY) is expected
+
+
+@pytest.mark.parametrize("consolidate", [True, False])
+def test_html_hides_old_rows_without_deadline(tmp_db, tmp_path, consolidate):
+    _seed(tmp_db)
+    tmp_db.add_opportunity_with_result("SETEC", "Edital de 2021", "https://example.com/d", pub_date="2021-03-15")
+    tmp_db.export_to_html(str(tmp_path / "e.html"), consolidate=consolidate, today=TODAY)
+    html = (tmp_path / "e.html").read_text(encoding="utf-8")
+    assert html.count('data-status="antigo"') == 1
+    assert "Incluir encerrados e antigos (2)" in html

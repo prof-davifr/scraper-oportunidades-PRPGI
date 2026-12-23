@@ -61,7 +61,7 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
       estiver vazio e a data cair entre 2000 e hoje). Em `origin/main` eram
       301/368 sem data; numa cópia do banco, 20 de 20 PDFs devolveram data —
       a lacuna deve fechar em três rodadas.
-- [ ] **Editais vencidos nunca saem da página** — os 475 registros estão com `status = 'Aberta'` e só 43 têm prazo.
+- [x] **Editais vencidos nunca saem da página** — os 475 registros estão com `status = 'Aberta'` e só 43 têm prazo.
       Definir a regra de encerramento (prazo vencido → mudança de `status` ou
       filtro no export) antes de divulgar mais o link para a comunidade.
       **18/10/2026 — implementada uma regra provisória, reversível** (`c07a824`):
@@ -75,6 +75,9 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
       todos CAPES e SETEC) — eles nunca encerram. Recomendação: manter a regra e,
       para os sem prazo, esconder por padrão os que tiverem lançamento com mais
       de 12 meses.
+      **Feito em 23/12/2026,** conforme a recomendação: o sem prazo lançado há mais
+      de 365 dias (`is_stale`) sai da vista padrão e continua no seletor. A coluna
+      Situação do CSV e do XLSX não mudou.
 - [x] **SETEC — 0/56 registros com data**, embora a extração por metadados de PDF tenha chegado a 29/53 em 03/08.
       Verificar se `crawler/pdf_utils.py` ainda roda no crawl diário ou se os
       links dos PDFs morreram (404 no gov.br).
@@ -86,6 +89,7 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
       "anterior a 2021" é coletada), que o corte manual de 03/08 tinha tirado.
       Decidir se o corte de 2025 vale também para a SETEC (recomendação: sim,
       parando de seguir os links de ano < 2025 em `_get_year_links`).
+      **Feito em 23/12/2026.** Os registros antigos continuam no banco e saem da vista padrão.
 - [x] **FINEP lista 9 chamadas de 2015–2024** como "aberta" na API (a mais antiga é de 13/10/2015).
       O corte "só de 2025 em diante" foi limpeza manual em 03/08, nunca virou
       regra do pipeline — implementar o filtro na ingestão.
