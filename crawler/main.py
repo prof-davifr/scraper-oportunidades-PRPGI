@@ -79,6 +79,8 @@ async def run_crawler(
                     "%s returned zero records (site instability may be affecting the crawl).",
                     result["institution"],
                 )
+            else:
+                db.record_source_ok(str(result["institution"]))
         except Exception as e:
             logger.exception("Error running parser for %s: %s", parser.institution, e)
             run_results.append(

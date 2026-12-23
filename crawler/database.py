@@ -77,6 +77,9 @@ class OpportunityDatabase:
                 )
                 """
             )
+            cursor.execute(
+                "CREATE TABLE IF NOT EXISTS source_health (institution TEXT PRIMARY KEY, last_ok TEXT NOT NULL)"
+            )
             # Bancos anteriores à coluna page_url (página onde o documento aparece)
             cols = {row[1] for row in cursor.execute("PRAGMA table_info(opportunities)")}
             if "page_url" not in cols:
@@ -212,6 +215,23 @@ class OpportunityDatabase:
                 cur.executemany("DELETE FROM opportunities WHERE id = ?", ids)
                 conn.commit()
             return len(ids)
+
+    def get_titles_and_links(self, institution: str) -> list[tuple[str, str]]:
+        """(título, link) de todos os registros da instituição."""
+        with sqlite3.connect(self.db_path) as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT title, link FROM opportunities WHERE institution = ? ORDER BY id", (institution,))
+            return [(str(title), str(link)) for title, link in cur.fetchall()]
+
+    def record_source_ok(self, institution: str, day: date | None = None) -> None:
+        """Anota o último dia em que a fonte entregou registros (ver check_sources.py)."""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                "INSERT INTO source_health (institution, last_ok) VALUES (?, ?) "
+                "ON CONFLICT(institution) DO UPDATE SET last_ok = excluded.last_ok",
+                (institution, (day or date.today()).isoformat()),
+            )
+            conn.commit()
 
     def get_undated(self, institution: str, limit: int) -> list[tuple[int, str]]:
         """Até `limit` registros (id, link) da instituição sem data de publicação.
@@ -593,7 +613,7 @@ class OpportunityDatabase:
       <li><strong>CAPES:</strong> <a href="https://www.gov.br/capes/pt-br/assuntos/editais-e-resultados-capes" target="_blank" rel="noopener">gov.br/capes — editais e resultados</a></li>
       <li><strong>CNPq:</strong> <a href="https://www.gov.br/cnpq/pt-br/chamadas/abertas-para-submissao" target="_blank" rel="noopener">gov.br/cnpq — chamadas abertas para submissão</a></li>
       <li><strong>FINEP:</strong> <a href="http://www.finep.gov.br/chamadas-publicas/chamadaspublicas?situacao=aberta" target="_blank" rel="noopener">finep.gov.br — chamadas públicas abertas</a></li>
-      <li><strong>FAPESB:</strong> <a href="https://www.fapesb.ba.gov.br/category/edital/" target="_blank" rel="noopener">fapesb.ba.gov.br — categoria Edital</a></li>
+      <li><strong>FAPESB:</strong> <a href="https://www.ba.gov.br/fapesb/editais" target="_blank" rel="noopener">ba.gov.br/fapesb — editais</a></li>
       <li><strong>SETEC (MEC):</strong> <a href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais" target="_blank" rel="noopener">gov.br/mec — editais da Secretaria de Educação Profissional</a></li>
     </ul>
     <p>Faz parte das ações do <strong>Núcleo de Prospecção de Projetos</strong> e da <strong>Assessoria de Ciência de Dados</strong> — PRPGI/IFBA.</p>

@@ -78,7 +78,7 @@ class Settings:
                 name="fapesb",
                 module="crawler.parsers.fapesb",
                 class_name="FapesbParser",
-                url="https://www.fapesb.ba.gov.br/category/edital/",
+                url="https://www.ba.gov.br/fapesb/editais",
                 description="Fundação de Amparo à Pesquisa do Estado da Bahia (FAPESB)",
             ),
             Source(

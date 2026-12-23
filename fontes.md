@@ -11,7 +11,7 @@ Guia de links para busca de oportunidades de fomento, bolsas e editais de pesqui
 | **Federal** | CAPES | Pós-Graduação, Editais e Bolsas | [Acessar Editais](https://www.gov.br/capes/pt-br/assuntos/editais-e-resultados-capes) |
 | **Inovação** | SEBRAE | Editais Nacionais - Consultoria e Inovação | [Acessar Editais](https://sebrae.com.br/sites/PortalSebrae/editais) |
 | **Tecnologia/Redes** | RNP | Pesquisa e Redes - Grupos de Trabalho | [Acessar Chamadas](https://www.rnp.br/inovacao/editais-de-pesquisa-e-desenvolvimento) |
-| **Estadual (BA)** | FAPESB | Editais Bahia (FAP Bahia) | [Acessar Editais](https://www.fapesb.ba.gov.br/category/edital/) |
+| **Estadual (BA)** | FAPESB | Editais Bahia (FAP Bahia) | [Acessar Editais](https://www.ba.gov.br/fapesb/editais) |
 | **Privado** | Instituto Serrapilheira | Ciência e Inovação | [Acessar Chamadas](https://serrapilheira.org/chamadas-publicas/) |
 | **Internacional** | Erasmus+ | União Europeia - Programme Guide | [Acessar Portal](https://erasmus-plus.ec.europa.eu/programme-guide/erasmus-programme-guide) |
 | **Internacional** | DAAD | Alemanha - Bolsas e Auxílios | [Acessar Bolsas](https://www.daad.org.br/pt/bolsas-e-auxilios-no-brasil-e-na-alemanha/) |

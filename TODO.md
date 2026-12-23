@@ -32,6 +32,16 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
 
 ## Backlog
 
+- [x] **FAPESB sem registros desde 02/12/2026, com a execução verde.** O site
+      trocou o WordPress pelo portal ba.gov.br/fapesb e a API REST passou a
+      responder 404. **Feito em 22/12/2026:** o parser lê a tabela de editais
+      abertos do portal; numa cópia do banco, 7 processados, 2 novos e 5
+      reconhecidos do site antigo.
+- [x] **Fonte parada não aparecia em lugar nenhum.** CAPES, CNPq e SETEC também
+      ficaram zeradas de 21/11 a 30/11/2026. **Feito em 22/12/2026:** o job
+      `fontes` do `crawl.yml` falha quando uma fonte passa de 3 dias sem
+      registros (`crawler/check_sources.py`).
+
 > **18/10/2026** — os commits de código desta revisão (`38c281b`, `c4a01ae`,
 > `c07a824`, `66c3b07`) estão só na cópia local; `origin/main` está 28 commits
 > à frente, todos de crawl do robô (só banco e exports). Falta o push — e,

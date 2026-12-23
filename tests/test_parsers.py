@@ -262,105 +262,75 @@ class TestCapesParser:
 
 
 # ---- FapesbParser tests ----
+def _fapesb_row(title, href, status="Abertos", when="15/12/2026"):
+    return f"""<tr>
+      <td class="views-field views-field-title"><a href="{href}">{title}</a></td>
+      <td class="views-field views-field-body">Objetivo: apoiar projetos</td>
+      <td class="views-field views-field-field-situacao">{status}</td>
+      <td class="views-field views-field-nothing">{when}</td></tr>"""
+
+
+async def _run_fapesb(db, rows, detail="<main>Publicado: 16/12/2026 Texto</main>"):
+    from crawler.parsers.fapesb import FapesbParser
+
+    parser = FapesbParser()
+    pages = {parser.list_url: f"<main><table><tbody>{''.join(rows)}</tbody></table></main>"}
+
+    async def get(url, **_kwargs):
+        return httpx.Response(200, text=pages.get(url, detail), request=httpx.Request("GET", url))
+
+    with patch("httpx.AsyncClient") as mock_client_cls:
+        mock_client = AsyncMock()
+        mock_client.__aenter__.return_value = mock_client
+        mock_client.get = AsyncMock(side_effect=get)
+        mock_client_cls.return_value = mock_client
+        return await parser.parse(db)
+
+
 class TestFapesbParser:
     @pytest.mark.asyncio
-    async def test_parse_returns_expected_keys(self):
-        from crawler.parsers.fapesb import FapesbParser
-
-        parser = FapesbParser(max_items=5)
-        mock_db = MagicMock()
-        mock_db.add_opportunity_with_result.return_value = "inserted"
-
-        fake_posts = [
-            {
-                "title": {"rendered": "EDITAL TESTE 01/2026 - "},
-                "link": "https://www.fapesb.ba.gov.br/edital-teste-01-2026/",
-                "date": "2026-07-20T16:52:26",
-                "content": {"rendered": "<p>Descricao do edital</p>"},
-            },
-            {
-                "title": {"rendered": "CHAMADA TESTE 2026"},
-                "link": "https://www.fapesb.ba.gov.br/chamada-teste/",
-                "date": "2026-07-15T10:00:00",
-                "content": {"rendered": ""},
-            },
+    async def test_parse_open_calls_from_the_table(self, tmp_db):
+        detail = "<main>Publicado: 16/12/2026 As inscrições vão até 15/03/2027.</main>"
+        rows = [
+            _fapesb_row("DIRETRIZ  TESTE 2027 - ", "/fapesb/editais/1/diretriz-teste-2027"),
+            _fapesb_row("EDITAL FECHADO", "/fapesb/edital-fechado", status="Fechados"),
+            _fapesb_row("6ª Convocação – REDA 2026", "/fapesb/reda-2026"),
         ]
+        result = await _run_fapesb(tmp_db, rows, detail)
 
-        mock_response = MagicMock()
-        mock_response.json = MagicMock(return_value=fake_posts)
-        mock_response.raise_for_status = MagicMock()
-
-        with patch("httpx.AsyncClient") as mock_client_cls:
-            mock_client = AsyncMock()
-            mock_client.__aenter__.return_value = mock_client
-            mock_client.get = AsyncMock(return_value=mock_response)
-            mock_client_cls.return_value = mock_client
-
-            result = await parser.parse(mock_db)
-
-        assert result["institution"] == "FAPESB"
-        assert result["processed"] == 2
-        assert result["errors"] == 0
-        # título sem o "-" residual e data de publicação da API
-        calls = [c for c in mock_db.add_opportunity_with_result.call_args_list]
-        assert calls[0].kwargs["title"] == "EDITAL TESTE 01/2026"
-        assert calls[0].kwargs["pub_date"] == "2026-07-20"
-        assert calls[1].kwargs["pub_date"] == "2026-07-15"
+        assert result == {"institution": "FAPESB", "processed": 1, "new": 1, "duplicates": 0, "errors": 0}
+        row = tmp_db._fetch_all_rows()[0]
+        assert row["title"] == "DIRETRIZ TESTE 2027"
+        assert row["link"] == "https://www.ba.gov.br/fapesb/editais/1/diretriz-teste-2027"
+        assert row["publication_date"] == "2026-12-16"
+        assert row["deadline"] == "15/03/2027"
 
     @pytest.mark.asyncio
-    async def test_parse_skips_and_purges_news(self):
-        from crawler.parsers.fapesb import FapesbParser
+    async def test_record_from_the_old_site_is_not_repeated(self, tmp_db):
+        """O portal novo mudou o endereço e a caixa do título; o edital é o mesmo."""
+        old = "https://www.fapesb.ba.gov.br/edital-0092026-apoio-a-organizacao-de-eventos/"
+        tmp_db.add_opportunity("FAPESB", "Edital 009/2026 – Apoio a Organização de Eventos", old)
 
-        parser = FapesbParser(max_items=5)
-        mock_db = MagicMock()
-        mock_db.add_opportunity_with_result.return_value = "inserted"
-        mock_db.delete_matching.return_value = 1
+        result = await _run_fapesb(
+            tmp_db,
+            [_fapesb_row("EDITAL 009/2026 - APOIO", "/fapesb/edital-0092026-apoio-a-organizacao-de-eventos")],
+        )
 
-        news_link = "https://www.fapesb.ba.gov.br/fapesb-vence-premio-nacional/"
-        fake_posts = [
-            {
-                "title": {"rendered": "Fapesb vence prêmio nacional"},
-                "link": news_link,
-                "date": "2026-11-18T10:00:00",
-                "categories": [10, 1, 9],
-                "content": {"rendered": ""},
-            },
-            {
-                "title": {"rendered": "6ª Convocação de Aprovados – REDA 2026"},
-                "link": "https://www.fapesb.ba.gov.br/6a-convocacao-de-aprovados-reda-2026/",
-                "date": "2026-09-18T10:00:00",
-                "categories": [1],
-                "content": {"rendered": ""},
-            },
-            {
-                "title": {"rendered": "EDITAL FAPESB Nº 018/2026"},
-                "link": "https://www.fapesb.ba.gov.br/edital-fapesb-no-0182026/",
-                "date": "2026-07-03T10:00:00",
-                "categories": [11, 1],
-                "content": {"rendered": ""},
-            },
-        ]
+        assert (result["new"], result["duplicates"]) == (0, 1)
+        assert tmp_db.get_total_count() == 1
 
-        mock_response = MagicMock()
-        mock_response.json = MagicMock(return_value=fake_posts)
-        mock_response.raise_for_status = MagicMock()
+    def test_truncated_slug_matches_the_old_record(self):
+        from crawler.parsers.fapesb import _find_known
 
-        with patch("httpx.AsyncClient") as mock_client_cls:
-            mock_client = AsyncMock()
-            mock_client.__aenter__.return_value = mock_client
-            mock_client.get = AsyncMock(return_value=mock_response)
-            mock_client_cls.return_value = mock_client
+        slug = "diretrizes-especificas-da-fapesb-4o-chamada-transnacional-conjunta-parceria-para"
+        known = {f"{slug}-economia-azul": ("Título", "https://antigo/")}
+        assert _find_known(f"https://www.ba.gov.br/fapesb/editais/23597/{slug}", known) == ("Título", "https://antigo/")
+        assert _find_known(f"https://www.ba.gov.br/fapesb/{slug}", known) is None
 
-            await parser.parse(mock_db)
-
-        titles = [c.kwargs["title"] for c in mock_db.add_opportunity_with_result.call_args_list]
-        assert titles == ["EDITAL FAPESB Nº 018/2026"]
-
-        institution, predicate = mock_db.delete_matching.call_args.args
-        assert institution == "FAPESB"
-        assert predicate("Fapesb vence prêmio nacional", news_link)
-        assert predicate("6ª Convocação de Aprovados – REDA 2026", "https://x/")
-        assert not predicate("EDITAL FAPESB Nº 018/2026", "https://www.fapesb.ba.gov.br/edital/")
+    @pytest.mark.asyncio
+    async def test_page_without_table_is_an_error(self, tmp_db):
+        result = await _run_fapesb(tmp_db, [])
+        assert (result["processed"], result["errors"]) == (0, 1)
 
     @pytest.mark.asyncio
     async def test_parse_handles_api_error(self):

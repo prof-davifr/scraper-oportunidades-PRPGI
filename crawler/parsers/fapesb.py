@@ -1,10 +1,12 @@
 import asyncio
-import html
 import logging
 import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
 
 logger = logging.getLogger(__name__)
 
@@ -16,17 +18,20 @@ if str(PROJECT_ROOT) not in sys.path:
 
 _UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
 
-# Lista de editais: API REST do WordPress (categoria "Edital"), mais recentes
-# primeiro. A data de publicação vem do campo `date` (estável — o HTML da
-# página varia por cache/CDN e a listagem não preenche "LANÇAMENTO:").
-_API_URL = "https://www.fapesb.ba.gov.br/wp-json/wp/v2/posts?categories=1&per_page=20&page=1&orderby=date&order=desc"
+# Lista dos editais abertos. A FAPESB trocou o WordPress pelo portal do Governo
+# da Bahia (Drupal) por volta de 01/12/2026, e a API REST antiga responde 404
+# desde então. A listagem é uma tabela: título com link, descrição, situação e
+# data. Os endereços antigos continuam a redirecionar para os novos.
+_LIST_URL = "https://www.ba.gov.br/fapesb/editais/all/Abertos"
+
+# O banco guarda só editais de 2025 em diante (o mesmo corte da FINEP).
+MIN_PUBLICATION_YEAR = 2025
 
 # Prazo real de inscrição, no corpo da página ou no texto do PDF do edital.
-# O widget "⏰ Início/Encerramento" é template fixo (mesmas datas em todas as
-# páginas) — NÃO usar. Padrões reais vistos:
+# Padrões reais vistos:
 #   "encerra-se em DD/MM/AAAA", "Após as 17h do dia DD/MM/AAAA",
 #   "Prazo de submissão ... DD/MM/AAAA", "Inscrições até DD/MM/AAAA".
-# O rodapé das páginas tem datas velhas (2022/2024) — filtro de ano >= 2025.
+# Há páginas com datas velhas no corpo (2022/2024) — filtro de ano >= 2025.
 _DEADLINE_PATTERNS = (
     re.compile(r"encerra[-\s]?se\s+em\s+(\d{2}/\d{2}/\d{4})", re.I),
     re.compile(
@@ -42,11 +47,6 @@ _DEADLINE_PATTERNS = (
     ),
 )
 _MIN_DEADLINE_YEAR = 2025
-
-# Notícias também recebem a categoria "Edital" (ex.: "Fapesb vence prêmio
-# nacional…" tem as categorias Edital + Noticia + Destaque). Post com categoria
-# de notícia não é edital: fica de fora e sai do banco.
-_NEWS_CATEGORIES = {9, 10}  # 9 = Noticia, 10 = Destaque (filha de Noticia)
 
 # Seleção de pessoal em regime REDA não é edital de fomento.
 _NOT_EDITAL_TITLE = re.compile(r"\bREDA\b")
@@ -80,94 +80,137 @@ def _pdf_text(data: bytes) -> str:
         return ""
 
 
+def _iso(text: str) -> str:
+    """Primeira data DD/MM/AAAA do texto em ISO, ou vazio."""
+    m = re.search(r"(\d{2})/(\d{2})/(\d{4})", text or "")
+    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else ""
+
+
+def _slug(link: str) -> str:
+    return link.rstrip("/").rsplit("/", 1)[-1]
+
+
+def _find_known(link: str, known: dict[str, tuple[str, str]]) -> tuple[str, str] | None:
+    """(título, link) do registro que já guarda este edital, ou None.
+
+    O registro antigo tem o endereço do WordPress e às vezes o título com outra
+    caixa. O portal manteve o último trecho do endereço, então é ele que casa os
+    dois. Nos endereços `/editais/<id>/<trecho>` o portal corta o trecho, e aí
+    vale o começo.
+    """
+    slug = _slug(link)
+    if slug in known:
+        return known[slug]
+    if re.search(r"/editais/\d+/", link) and len(slug) >= 60:
+        for other, record in known.items():
+            if other.startswith(slug):
+                return record
+    return None
+
+
+def _parse_list(page: str) -> list[dict[str, str]]:
+    """Linhas da tabela de editais: título, link, descrição, situação e data."""
+    soup = BeautifulSoup(page, "lxml")
+    items = []
+    for row in soup.select("table tbody tr"):
+        anchor = row.select_one("td.views-field-title a[href]")
+        if not anchor:
+            continue
+
+        def cell(name: str, row=row) -> str:
+            td = row.select_one(f"td.views-field-{name}")
+            return " ".join(td.get_text(" ").split()) if td else ""
+
+        items.append(
+            {
+                "title": " ".join(anchor.get_text(" ").split()).rstrip(" -–—"),
+                "link": urljoin(_LIST_URL, anchor["href"]),
+                "description": cell("body"),
+                "status": cell("field-situacao"),
+                "date": _iso(cell("nothing")),
+            }
+        )
+    return items
+
+
 class FapesbParser:
     def __init__(self, max_items: int | None = 50):
-        self.api_url = _API_URL
+        self.list_url = _LIST_URL
         self.institution = "FAPESB"
         self.max_items = max_items
 
-    async def _fetch_deadline(self, client, link: str) -> str:
-        """Prazo de inscrição: página do edital (best-effort) e, se preciso,
-        texto do PDF do edital (cronograma)."""
-        if not link or "fapesb.ba.gov.br" not in link:
-            return ""
+    async def _fetch_details(self, client, link: str) -> tuple[str, str]:
+        """(data de publicação ISO, prazo de inscrição) da página do edital.
+
+        Best-effort: o prazo sai do corpo da página ou, se preciso, do texto do
+        PDF do edital (cronograma)."""
+        published = ""
         try:
             r = await client.get(link, headers={"User-Agent": _UA})
             if r.status_code != 200:
-                return ""
-            # padrões validados em texto sem tags HTML
-            text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r.text))
+                return "", ""
+            soup = BeautifulSoup(r.text, "lxml")
+            main = soup.find("main") or soup
+            text = " ".join(main.get_text(" ").split())
+
+            m = re.search(r"Publicado:\s*(\d{2}/\d{2}/\d{4})", text)
+            published = _iso(m.group(1)) if m else ""
 
             deadline = _extract_deadline(text)
             if deadline:
-                return deadline
+                return published, deadline
 
             # fallback: PDF do edital (cronograma com datas oficiais)
-            pdf_urls = []
-            for href in re.findall(r'href="([^"]+\.pdf[^"]*)"', r.text, re.I):
-                if not href.startswith("http"):
-                    from urllib.parse import urljoin
-
-                    href = urljoin(link, href)
-                if href not in pdf_urls and not _PDF_SKIP.search(href):
-                    pdf_urls.append(href)
-            if pdf_urls:
-                pr = await client.get(pdf_urls[0], headers={"User-Agent": _UA}, timeout=60)
+            for a in main.select("a[href]"):
+                href = urljoin(link, a["href"])
+                if not re.search(r"\.pdf(\?|$)", href, re.I) or _PDF_SKIP.search(href):
+                    continue
+                pr = await client.get(href, headers={"User-Agent": _UA}, timeout=60)
                 if pr.status_code == 200 and pr.content[:5] == b"%PDF-":
-                    return _extract_deadline(_pdf_text(pr.content))
+                    return published, _extract_deadline(_pdf_text(pr.content))
+                break
         except Exception:
-            logger.debug("Falha ao obter prazo FAPESB: %s", link)
-        return ""
+            logger.debug("Falha ao obter detalhes FAPESB: %s", link)
+        return published, ""
 
     async def parse(self, db, max_items: int | None = None) -> dict[str, Any]:
         import httpx
 
         item_limit = self.max_items if max_items is None else max_items
+        processed = inserted_count = duplicate_count = error_count = 0
 
         try:
             async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
-                r = await client.get(self.api_url, headers={"User-Agent": _UA})
+                r = await client.get(self.list_url, headers={"User-Agent": _UA})
                 r.raise_for_status()
-                posts = r.json()
+                items = _parse_list(r.text)
+                if not items:
+                    raise RuntimeError("a página de editais não tem a tabela esperada (layout novo?)")
 
-                inserted_count = 0
-                duplicate_count = 0
-                error_count = 0
-                news_links: set[str] = set()
+                known = {_slug(lk): (t, lk) for t, lk in db.get_titles_and_links(self.institution)}
 
-                iterable = posts if item_limit is None else posts[:item_limit]
-                for post in iterable:
+                for item in items if item_limit is None else items[:item_limit]:
                     try:
-                        title = html.unescape(post.get("title", {}).get("rendered", "") or "")
-                        title = re.sub(r"\s+", " ", title).strip().rstrip(" -–—")
-                        if not title:
+                        if not item["title"] or not item["status"].lower().startswith("abert"):
+                            continue
+                        if _NOT_EDITAL_TITLE.search(item["title"]):
                             continue
 
-                        link = post.get("link", "")
-                        if _NEWS_CATEGORIES & set(post.get("categories") or ()):
-                            news_links.add(link)
+                        published, deadline = await self._fetch_details(client, item["link"])
+                        pub_date = published or item["date"]
+                        if pub_date and int(pub_date[:4]) < MIN_PUBLICATION_YEAR:
                             continue
-                        if _NOT_EDITAL_TITLE.search(title):
-                            continue
-                        pub_date = (post.get("date") or "")[:10]
 
-                        deadline = await self._fetch_deadline(client, link)
-
-                        content = re.sub(
-                            r"<[^>]+>",
-                            " ",
-                            post.get("content", {}).get("rendered", "") or "",
-                        )
-                        content = re.sub(r"\s+", " ", content).strip()
-
+                        title, link = _find_known(item["link"], known) or (item["title"], item["link"])
                         result = db.add_opportunity_with_result(
                             institution=self.institution,
                             title=title,
                             link=link,
-                            description=content[:200] or title,
+                            description=item["description"][:200] or title,
                             pub_date=pub_date,
                             deadline=deadline,
                         )
+                        processed += 1
                         if result == "inserted":
                             inserted_count += 1
                         else:
@@ -175,34 +218,17 @@ class FapesbParser:
                     except Exception as e:
                         error_count += 1
                         logger.exception("Error parsing FAPESB item: %s", e)
-
-                # Limpa notícias e não-editais que entraram antes do filtro
-                try:
-                    removed = db.delete_matching(
-                        self.institution,
-                        lambda t, lk: lk in news_links or bool(_NOT_EDITAL_TITLE.search(t)),
-                    )
-                    if isinstance(removed, int) and removed:
-                        logger.info("FAPESB: %s notícias/não-editais removidos do banco", removed)
-                except Exception:
-                    logger.exception("Falha ao remover notícias FAPESB do banco")
-
-                return {
-                    "institution": self.institution,
-                    "processed": len(iterable),
-                    "new": inserted_count,
-                    "duplicates": duplicate_count,
-                    "errors": error_count,
-                }
         except Exception as e:
-            logger.exception("FAPESB API request failed: %s", e)
-            return {
-                "institution": self.institution,
-                "processed": 0,
-                "new": 0,
-                "duplicates": 0,
-                "errors": 1,
-            }
+            logger.exception("FAPESB request failed: %s", e)
+            error_count += 1
+
+        return {
+            "institution": self.institution,
+            "processed": processed,
+            "new": inserted_count,
+            "duplicates": duplicate_count,
+            "errors": error_count,
+        }
 
 
 if __name__ == "__main__":

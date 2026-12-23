@@ -74,3 +74,18 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Depois da coleta, em job separado, de propósito: a página sai com o que foi
+  # coletado, e a execução fica vermelha quando uma fonte passa dias sem
+  # entregar registros.
+  fontes:
+    needs: crawl
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # O commit desta coleta, e não o que disparou a execução
+          ref: main
+
+      - name: Alguma fonte parou de responder?
+        run: python3 crawler/check_sources.py --max-dias 3

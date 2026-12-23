@@ -80,7 +80,7 @@ A exportação **consolida** documentos do mesmo edital (edital + retificações
 
 - **CNPq**: "Publicado em" da página de chamadas abertas.
 - **FINEP**: `dataDePublicacao` da API REST; chamadas publicadas antes de 2025 ficam de fora (a API ainda lista algumas de 2015–2024 como abertas).
-- **FAPESB**: `date` da API do WordPress + prazo best-effort da página/PDF.
+- **FAPESB**: "Publicado" da página do edital + prazo best-effort da página/PDF.
 - **CAPES**: data no nome do arquivo PDF (padrão SEI `DDMMYYYY_...`); sem ela, metadados de criação do PDF — aproximação.
 - **SETEC**: metadados de criação do PDF (`pypdf`) — aproximação.
 
@@ -94,12 +94,13 @@ Registros existentes têm datas vazias preenchidas automaticamente nas execuçõ
 - `crawler/gui.py` — interface gráfica (tkinter) usada no executável
 - `crawler/database.py` — camada SQLite + exportação CSV/XLSX/HTML
 - `crawler/consolidate.py` — agrupa documentos do mesmo edital
+- `crawler/check_sources.py` — acusa a fonte que está há mais de 3 dias sem entregar registros (última etapa do `crawl.yml`)
 - `crawler/http_utils.py` — GET com retry/backoff e detecção de CAPTCHA do gov.br
 - `crawler/parsers/` — um módulo por fonte (todos via `httpx`, sem navegador):
   - **capes.py** — páginas de programas + PDFs diretos
   - **cnpq.py** — chamadas abertas (gov.br): título, "Publicado em", "Inscrições"
   - **finep.py** — API REST, filtra chamadas abertas
-  - **fapesb.py** — API do WordPress (categoria "Edital")
+  - **fapesb.py** — tabela de editais abertos do portal ba.gov.br/fapesb
   - **setec.py** — blocos de edital (título + anexos) por ano; `_clean_title` limpa ruído
 
 ## Adicionar uma fonte
