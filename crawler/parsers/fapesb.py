@@ -99,7 +99,7 @@ def _find_known(link: str, known: dict[str, tuple[str, str]]) -> tuple[str, str]
 
 def _parse_list(page: str) -> list[dict[str, str]]:
     """Linhas da tabela de editais: título, link, descrição, situação e data."""
-    soup = BeautifulSoup(page, "lxml")
+    soup = BeautifulSoup(page, "html.parser")
     items = []
     for row in soup.select("table tbody tr"):
         anchor = row.select_one("td.views-field-title a[href]")
@@ -138,7 +138,7 @@ class FapesbParser:
             r = await client.get(link, headers={"User-Agent": _UA})
             if r.status_code != 200:
                 return "", ""
-            soup = BeautifulSoup(r.text, "lxml")
+            soup = BeautifulSoup(r.text, "html.parser")
             main = soup.find("main") or soup
             text = " ".join(main.get_text(" ").split())
 
