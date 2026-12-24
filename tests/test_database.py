@@ -147,6 +147,35 @@ class TestOpportunityDatabase:
             rows = set(conn.execute("SELECT institution, title FROM opportunities"))
         assert rows == {("FAPESB", "Edital 1/2026"), ("CAPES", "Notícia")}
 
+    def _deadlines(self, db):
+        return {(r["institution"], r["title"]): r["deadline"] for r in db._fetch_all_rows()}
+
+    def test_deadline_follows_the_source(self, tmp_db):
+        args = ("FINEP", "Chamada", "https://example.com/a")
+        tmp_db.add_opportunity_with_result(*args, deadline="08/12/2026")
+        assert tmp_db.add_opportunity_with_result(*args, deadline="15/01/2027") == "duplicate"
+        assert self._deadlines(tmp_db) == {("FINEP", "Chamada"): "15/01/2027"}
+        # coleta sem prazo não apaga o que já se sabe
+        tmp_db.add_opportunity_with_result(*args)
+        assert self._deadlines(tmp_db) == {("FINEP", "Chamada"): "15/01/2027"}
+
+    def test_deadline_reaches_the_record_with_the_old_title(self, tmp_db):
+        link = "https://example.com/31"
+        tmp_db.add_opportunity_with_result("CNPq", "Chamada N° 31/2026", link, deadline="08/12/2026")
+        tmp_db.add_opportunity_with_result("CAPES", "Outra fonte", link, deadline="01/12/2026")
+        tmp_db.add_opportunity_with_result("CNPq", "Sem link", "", deadline="02/12/2026")
+        tmp_db.add_opportunity_with_result("CNPq", "Sem link 2", "", deadline="03/12/2026")
+        assert (
+            tmp_db.add_opportunity_with_result("CNPq", "Chamada nº 31/2026", link, deadline="15/01/2027") == "inserted"
+        )
+        assert self._deadlines(tmp_db) == {
+            ("CNPq", "Chamada N° 31/2026"): "15/01/2027",
+            ("CNPq", "Chamada nº 31/2026"): "15/01/2027",
+            ("CAPES", "Outra fonte"): "01/12/2026",
+            ("CNPq", "Sem link"): "02/12/2026",
+            ("CNPq", "Sem link 2"): "03/12/2026",
+        }
+
     def test_page_url_fills_on_duplicate(self, tmp_db):
         pdf = "https://example.com/edital.pdf"
         tmp_db.add_opportunity_with_result("CAPES", "Edital nº 1/2026", pdf)

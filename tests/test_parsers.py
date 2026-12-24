@@ -183,6 +183,71 @@ class TestCnpqParser:
 
 
 # ---- CapesParser tests ----
+def _cnpq_item(period, links=""):
+    return f"""<div id="content"><div class="item">
+      <h2 class="headline"><a href="https://www.gov.br/cnpq/chamada-35">Chamada CNPq nº 35/2026 - Teste</a></h2>
+      <span class="documentPublished"><span class="value">15/12/2026 10h25</span></span>
+      <ul><li><a href="https://www.gov.br/cnpq/Chamada_35.pdf">Chamada</a></li>{links}</ul>
+      <p>{period}</p></div></div>"""
+
+
+async def _cnpq_deadline(db, html, pdf_text=""):
+    """Prazo gravado depois de uma coleta da página `html`."""
+    from crawler.parsers.cnpq import CnpqParser
+
+    client = MagicMock()
+    client.get = AsyncMock(return_value=MagicMock(status_code=200, content=b"%PDF-1.7"))
+    with (
+        patch("crawler.parsers.cnpq.make_client") as make,
+        patch("crawler.parsers.cnpq.fetch_text", new=AsyncMock(return_value=html)),
+        patch("crawler.parsers.cnpq.pdf_text", return_value=pdf_text),
+    ):
+        make.return_value.__aenter__ = AsyncMock(return_value=client)
+        make.return_value.__aexit__ = AsyncMock(return_value=False)
+        result = await CnpqParser().parse(db)
+    assert (result["processed"], result["errors"]) == (1, 0)
+    return db._fetch_all_rows()[0]["deadline"]
+
+
+class TestCnpqDeadline:
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("period", "expected"),
+        [
+            ("Inscrições: 21 /12/2026 a 15/02/2027", "15/02/2027"),
+            ("INSCRIÇÕES: 21/12/2026 até 15/ 02/2027", "15/02/2027"),
+            ("Inscrições: 15/02/2027", "15/02/2027"),
+            ("Inscrições: 21/12/2026 a 15/02/27", ""),
+            ("Sem período", ""),
+        ],
+    )
+    async def test_period_formats(self, tmp_db, period, expected):
+        assert await _cnpq_deadline(tmp_db, _cnpq_item(period)) == expected
+
+    @pytest.mark.asyncio
+    async def test_impossible_period_uses_the_pdf(self, tmp_db):
+        html = _cnpq_item("Inscrições: 15/12/2026 a 31/03/2026")
+        pdf = "Data limite para submissão\ndas propostas 31/03/2027"
+        assert await _cnpq_deadline(tmp_db, html, pdf) == "31/03/2027"
+
+    @pytest.mark.asyncio
+    async def test_impossible_period_without_pdf_date_has_no_deadline(self, tmp_db):
+        html = _cnpq_item("Inscrições: 15/12/2026 a 31/03/2026")
+        assert await _cnpq_deadline(tmp_db, html, "sem cronograma") == ""
+
+    @pytest.mark.asyncio
+    async def test_pdf_is_ignored_when_the_call_was_rectified(self, tmp_db):
+        links = '<li><a href="https://www.gov.br/cnpq/r1.pdf">Retificação 01</a></li>'
+        html = _cnpq_item("Inscrições: 15/12/2026 a 31/03/2026", links)
+        assert await _cnpq_deadline(tmp_db, html, "limite para submissão das propostas 31/01/2027") == ""
+
+    @pytest.mark.asyncio
+    async def test_extension_replaces_the_saved_deadline(self, tmp_db):
+        await _cnpq_deadline(tmp_db, _cnpq_item("Inscrições: 26/10/2026 a 08/12/2026"))
+        html = _cnpq_item("Inscrições: 26/10/2026 a 15/01/2027")
+        assert await _cnpq_deadline(tmp_db, html) == "15/01/2027"
+
+
 class TestCapesParser:
     @pytest.mark.asyncio
     async def test_parse_returns_expected_keys(self):

@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from crawler.pdf_utils import pdf_text
 
 _UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
 
@@ -66,18 +67,6 @@ def _extract_deadline(text: str) -> str:
         if m and int(m.group(1)[-4:]) >= _MIN_DEADLINE_YEAR:
             return m.group(1)
     return ""
-
-
-def _pdf_text(data: bytes) -> str:
-    try:
-        from io import BytesIO
-
-        from pypdf import PdfReader
-
-        reader = PdfReader(BytesIO(data))
-        return "\n".join((pg.extract_text() or "") for pg in reader.pages[:15])
-    except Exception:
-        return ""
 
 
 def _iso(text: str) -> str:
@@ -167,7 +156,7 @@ class FapesbParser:
                     continue
                 pr = await client.get(href, headers={"User-Agent": _UA}, timeout=60)
                 if pr.status_code == 200 and pr.content[:5] == b"%PDF-":
-                    return published, _extract_deadline(_pdf_text(pr.content))
+                    return published, _extract_deadline(pdf_text(pr.content))
                 break
         except Exception:
             logger.debug("Falha ao obter detalhes FAPESB: %s", link)

@@ -1,4 +1,4 @@
-"""Utilitários de PDF: extração de metadados (data de criação)."""
+"""Utilitários de PDF: extração de metadados (data de criação) e de texto."""
 
 import asyncio
 import logging
@@ -32,6 +32,19 @@ def pdf_creation_date(data: bytes) -> str:
     if m:
         return f"{m.group(1).decode()}-{m.group(2).decode()}-{m.group(3).decode()}"
     return ""
+
+
+def pdf_text(data: bytes) -> str:
+    """Texto das primeiras páginas do PDF, ou vazio quando não dá para ler."""
+    try:
+        from io import BytesIO
+
+        from pypdf import PdfReader
+
+        reader = PdfReader(BytesIO(data))
+        return "\n".join((pg.extract_text() or "") for pg in reader.pages[:15])
+    except Exception:
+        return ""
 
 
 # gov.br (Plone) responde com a página HTML de visualização quando se pede o

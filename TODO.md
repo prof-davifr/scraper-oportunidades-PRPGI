@@ -32,6 +32,11 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
 
 ## Backlog
 
+- [x] **Edital aberto do CNPq sumia da página depois de prorrogado.** O prazo
+      salvo nunca mudava, e a chamada 31/2026 (de 08/12/2026 para 15/01/2027)
+      ficou como encerrada. **Feito em 24/12/2026:** o prazo segue a fonte, por
+      link; o parser do CNPq aceita espaço dentro da data e confere no PDF o
+      período impossível.
 - [x] **FAPESB sem registros desde 02/12/2026, com a execução verde.** O site
       trocou o WordPress pelo portal ba.gov.br/fapesb e a API REST passou a
       responder 404. **Feito em 22/12/2026:** o parser lê a tabela de editais
@@ -226,7 +231,7 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
 - **FINEP**: data de publicação extraída da API (`dataDePublicacao`) — 36/36 preenchidos.
 - **CAPES**: site não expõe datas no HTML; extração via data no nome do arquivo SEI (`DDMMYYYY_...`) — 256/654. PDFs não são baixáveis direto (gov.br serve HTML).
 - **FAPESB/SETEC**: não publicam datas de lançamento (campos vazios na listagem e na página do edital).
-- **`add_opportunity_with_result`**: em caso de duplicata, preenche datas vazias do registro existente (UPDATE via COALESCE).
+- **`add_opportunity_with_result`**: em caso de duplicata, preenche datas vazias do registro existente; o prazo informado pela fonte substitui o salvo (por link).
 - Teste do CNPq atualizado (mock por seletor).
 
 #### SETEC — reparo em 03/08

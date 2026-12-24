@@ -86,7 +86,7 @@ A exportação **consolida** documentos do mesmo edital (edital + retificações
 
 Os PDFs do gov.br saem pelo endereço `<link>/@@download/file` (o endereço cru devolve a página HTML). Cada rodada consulta até 120 PDFs por fonte entre os registros ainda sem data.
 
-Registros existentes têm datas vazias preenchidas automaticamente nas execuções seguintes.
+Registros existentes têm datas vazias preenchidas automaticamente nas execuções seguintes, e o prazo acompanha a fonte (prorrogações).
 
 ## Como funciona
 

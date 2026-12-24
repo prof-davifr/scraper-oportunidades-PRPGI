@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import logging
 import re
 import sqlite3
 from datetime import date
@@ -7,6 +8,8 @@ from pathlib import Path
 from typing import Literal
 
 import pandas as pd
+
+logger = logging.getLogger(__name__)
 
 AddResult = Literal["inserted", "duplicate"]
 
@@ -120,6 +123,10 @@ class OpportunityDatabase:
         `page_url` é a página do edital quando `link` aponta para o documento
         (PDF); fica vazio quando o próprio `link` já é a página.
 
+        Um `deadline` informado substitui o prazo salvo em todos os registros
+        da instituição com o mesmo link, para acompanhar prorrogações mesmo
+        quando a fonte também muda o título.
+
         Returns:
             "inserted" when a new record is added.
             "duplicate" when a record with same uid already exists.
@@ -145,11 +152,12 @@ class OpportunityDatabase:
                         page_url,
                     ),
                 )
+                self._update_deadline(cursor, institution, link, deadline)
                 conn.commit()
             return "inserted"
         except sqlite3.IntegrityError:
-            # Registro já existe (dedup por uid): preenche datas e página vazias,
-            # mantendo as informações já capturadas.
+            # Registro já existe (dedup por uid): preenche data de publicação e
+            # página vazias e atualiza o prazo, que a fonte pode prorrogar.
             try:
                 with sqlite3.connect(self.db_path) as conn:
                     cur = conn.cursor()
@@ -157,16 +165,31 @@ class OpportunityDatabase:
                         """
                         UPDATE opportunities
                         SET publication_date = COALESCE(NULLIF(publication_date, ''), ?),
-                            deadline = COALESCE(NULLIF(deadline, ''), ?),
                             page_url = COALESCE(NULLIF(page_url, ''), NULLIF(?, ''))
                         WHERE uid = ?
                         """,
-                        (pub_date, deadline, page_url, uid),
+                        (pub_date, page_url, uid),
                     )
+                    self._update_deadline(cur, institution, link, deadline)
                     conn.commit()
-            except sqlite3.Error:
-                pass
+            except sqlite3.Error as e:
+                logger.warning("%s: falha ao atualizar o registro %s: %s", institution, link, e)
             return "duplicate"
+
+    @staticmethod
+    def _update_deadline(cur: sqlite3.Cursor, institution: str, link: str, deadline: str) -> None:
+        """Leva o prazo atual da fonte aos registros da instituição com o mesmo link."""
+        if not deadline or not link:
+            return
+        cur.execute(
+            """
+            UPDATE opportunities SET deadline = ?
+            WHERE institution = ? AND link = ? AND COALESCE(deadline, '') <> ?
+            """,
+            (deadline, institution, link, deadline),
+        )
+        if cur.rowcount > 0:
+            logger.info("%s: prazo atualizado para %s em %s", institution, deadline, link)
 
     def add_opportunity(
         self,
