@@ -53,6 +53,7 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
 > antes dele, trazer os commits do robô (os de código não tocam em banco nem
 > em exports, então não há conflito). O banco e os exports **não** foram
 > regenerados localmente: o próximo crawl do robô aplica as mudanças.
+> _25/12/2026:_ os quatro commits já estão em `origin/main`.
 
 - [x] **CAPES — 279/346 registros sem data de lançamento** (só há data quando o nome do arquivo SEI traz `DDMMYYYY_`).
       É a maior lacuna da página, que ordena e filtra por recência. Explorar a
@@ -113,7 +114,7 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
       `66c3b07` sobem `setup-python@v6`, `upload-artifact@v6`,
       `upload-pages-artifact@v5` e `deploy-pages@v5` (todas `node24`, conferido
       no `action.yml` de cada uma). Só dá para ver rodando depois do push.
-- [ ] **MCTI** — reavaliar a re-inclusão se voltar a publicar listagem pública de editais (hoje: 302 → `require_login`).
+- [ ] **Reavaliar a re-inclusão do MCTI** se ele voltar a publicar listagem pública de editais (hoje: 302 → `require_login`).
       Conferido em 18/10/2026: `gov.br/mcti/pt-br/acesso-a-informacao/editais`
       ainda responde 302 → `require_login`, e `acompanhe-o-mcti/editais-concursos-e-chamadas-publicas`
       segue 404. Nada a fazer por ora.
