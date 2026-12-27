@@ -98,8 +98,8 @@
   </header>
   <div class="stats">
     <button class="btn-sobre" id="btnSobre" onclick="toggleSobre()" aria-expanded="false" aria-controls="sobrePanel">Sobre</button>
-    <span class="badge badge-total" data-inst="" onclick="filterByInst('')">Total: 243</span>
-    <button class="badge badge-capes" data-inst="CAPES" onclick="filterByInst('CAPES')">CAPES (103)</button><button class="badge badge-cnpq" data-inst="CNPq" onclick="filterByInst('CNPq')">CNPq (27)</button><button class="badge badge-fapesb" data-inst="FAPESB" onclick="filterByInst('FAPESB')">FAPESB (26)</button><button class="badge badge-finep" data-inst="FINEP" onclick="filterByInst('FINEP')">FINEP (35)</button><button class="badge badge-setec" data-inst="SETEC" onclick="filterByInst('SETEC')">SETEC (52)</button>
+    <span class="badge badge-total" data-inst="" onclick="filterByInst('')">Total: 240</span>
+    <button class="badge badge-capes" data-inst="CAPES" onclick="filterByInst('CAPES')">CAPES (103)</button><button class="badge badge-cnpq" data-inst="CNPq" onclick="filterByInst('CNPq')">CNPq (27)</button><button class="badge badge-fapesb" data-inst="FAPESB" onclick="filterByInst('FAPESB')">FAPESB (25)</button><button class="badge badge-finep" data-inst="FINEP" onclick="filterByInst('FINEP')">FINEP (34)</button><button class="badge badge-setec" data-inst="SETEC" onclick="filterByInst('SETEC')">SETEC (51)</button>
   </div>
   <section class="sobre-panel" id="sobrePanel" aria-labelledby="sobreTitle">
     <button class="sobre-close" onclick="toggleSobre()" aria-label="Fechar">✕</button>
@@ -130,9 +130,9 @@
       <option value="90">Últimos 90 dias</option>
     </select>
     <select id="filterStatus" onchange="filterTable()">
-      <option value="abertos" selected>Esconder encerrados e antigos sem prazo</option>
-      <option value="">Incluir encerrados e antigos (158)</option>
-      <option value="encerrados">Só encerrados e antigos (158)</option>
+      <option value="abertos" selected>Esconder encerrados e inativos</option>
+      <option value="">Incluir encerrados e inativos (198)</option>
+      <option value="encerrados">Só encerrados e inativos (198)</option>
     </select>
   </div>
   <div class="table-wrap">
@@ -148,37 +148,37 @@
       </thead>
       <tbody><tr class="recent" data-status="aberto">
                 <td class="inst">CAPES</td>
-                <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2952215_sei___edital_11_23038-004642_2025_12.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração -Edital nº 11 - Programa Cátedra Jorge Amado, formato, pdf, 177kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/cuba/programa-catedra-jorge-amado" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
+                <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/23042026_Edital_2806958_SEI_2806040_Edital_11_2026.pdf" target="_blank" rel="noopener">Edital nº 11/2026 - Programa Cátedra Jorge Amado, formato, pdf, 196kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/cuba/programa-catedra-jorge-amado" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">24/12/2026</td>
-                <td class="deadline">—</td>
-                <td class="docs">—</td>
+                <td class="deadline">28/04/2027</td>
+                <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2845089_sei_2843522_edital_n__11_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração Edital nº 11 - Programa Cátedra Jorge Amado, formato, pdf, 53,3kb</a> <span class="docdate">(23/06/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2952215_sei___edital_11_23038-004642_2025_12.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração -Edital nº 11 - Programa Cátedra Jorge Amado, formato, pdf, 177kb</a> <span class="docdate">(24/12/2026)</span></li></ul></details></td>
             </tr>
-<tr class="recent" data-status="aberto">
+<tr class="recent expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/23042026_Edital_2806973_SEI_2806062_Edital_12_2026.pdf" target="_blank" rel="noopener">Edital nº 12/2026 - Programa CAPES/MES-CUBA - Projetos , formato, pdf, 222kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/cuba/mes-projetos" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">24/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">03/07/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">4</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/25052026_Edital_2826296_SEI_2825183_Edital_12_2026___ALTERACAO.pdf" target="_blank" rel="noopener">Alteração Edital nº 12/2026 - Programa CAPES/MES-CUBA - Projetos , formato, pdf, 53,1kb</a> <span class="docdate">(25/05/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2850452_sei_2849222_edital_n__12_2026___alteracao-1.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 12/2026 - Programa CAPES/MES-CUBA - Projetos , formato, pdf, 52,5kb</a> <span class="docdate">(01/07/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/lista_listagem_2857109_lista_de_inscritos_projetos.pdf/@@display-file/file" target="_blank" rel="noopener">Lista de inscritos do Edital nº 12/2026 - Programa CAPES/MES-CUBA - Projetos, formato, pdf, 148kb</a> <span class="docdate">(10/07/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2952219_sei___edital_12_23038-004350_2025_80.pdf/@@display-file/file" target="_blank" rel="noopener">Prorrogação - Edital nº 12/2026 - Programa CAPES/MES-CUBA - Projetos, formato, pdf, 171kb</a> <span class="docdate">(24/12/2026)</span></li></ul></details></td>
             </tr>
-<tr class="recent" data-status="aberto">
+<tr class="recent expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/23042026_Edital_2806981_SEI_2806195_Edital_13_2026.pdf" target="_blank" rel="noopener">Edital nº 13/2026 - Programa CAPES/MES-CUBA - Docentes , formato, pdf, 123kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/cuba/mes-docentes" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">23/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">03/07/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">4</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/25052026_Edital_2826299_SEI_2825184_Edital_13_2026___ALTERACAO.pdf" target="_blank" rel="noopener">Alteração Edital nº 13/2026 - Programa CAPES/MES-CUBA - Docentes , formato, pdf, 123kb</a> <span class="docdate">(25/05/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2850494_sei_2849670_edital_n__13_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 13/2026 - Programa CAPES/MES-CUBA - Docentes , formato, pdf, 52,2kb</a> <span class="docdate">(01/07/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/lista_listagem_2854147_lista_de_inscritos_docentes.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 13/2026 - Lista de Inscritos, formarto, pdf, 130kb</a> <span class="docdate">(07/07/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2951522_sei___edital_13_23038-004343_2025_88.pdf/@@display-file/file" target="_blank" rel="noopener">Prorrogação - Edital nº 13/2026 - Programa CAPES/MES-CUBA - Docentes , formato, pdf, 171kb</a> <span class="docdate">(23/12/2026)</span></li></ul></details></td>
             </tr>
 <tr class="recent" data-status="aberto">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2950948_sei___edital_32_23038-008761_2026_25.pdf/@@display-file/file" target="_blank" rel="noopener">Edital 32/2026 - Seleção de Propostas de Novação no Âmbito da Política de Novação</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/assuntos/editais-e-resultados-capes" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">22/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">12/02/2027</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2950948_sei___edital_32_23038-008761_2026_25.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 32/2026 - Seleção de Propostas de Novação no Âmbito da Política de Novação, formato, pdf, 272kb</a> <span class="docdate">(22/12/2026)</span></li></ul></details></td>
             </tr>
 <tr class="recent" data-status="aberto">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2949935_site.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 31/2026 - Programa CAPES Move Africa - Projetos, formato, pdf, 496kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/programa-move-africa-projetos" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">21/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">31/05/2027</td>
                 <td class="docs">—</td>
             </tr>
 <tr class="recent" data-status="aberto">
@@ -196,45 +196,45 @@
                 <td class="docs">—</td>
             </tr>
 <tr class="recent" data-status="aberto">
-                <td class="inst">FINEP</td>
-                <td class="title"><a href="https://www.finep.gov.br/e/chamada-publica/222684/1336861" target="_blank" rel="noopener">– Tecnologias para Cooperativas de Reciclagem</a></td>
-                <td class="pub">18/12/2026</td>
-                <td class="deadline">25/03/2027</td>
-                <td class="docs">—</td>
-            </tr>
-<tr class="recent" data-status="aberto">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2878169_edital_24_2026___pci.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 24/2026 - Cooperação entre Instituições para</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/avaliacao/sistema-nacional-de-pos-graduacao-snpg/pci" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">17/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">18/01/2027</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2948431_sei_2948086_edital_24_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 24/2026 - Cooperação entre Instituições para</a> <span class="docdate">(17/12/2026)</span></li></ul></details></td>
+            </tr>
+<tr class="recent" data-status="aberto">
+                <td class="inst">CAPES</td>
+                <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2948438_sei_2948120_edital_30_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 30/2026 - Programa Brasileiro de Professores no CERN - formato, pdf, 122kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/educacao-basica/programas-de-cooperacao-internacional-de-formacao-de-professores-da-educacao-basica/programa-brasileiro-de-professores-no-cern" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
+                <td class="pub">17/12/2026</td>
+                <td class="deadline">11/01/2027</td>
+                <td class="docs">—</td>
             </tr>
 <tr class="recent" data-status="aberto">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.ba.gov.br/fapesb/editais/23607/diretriz-fapesb-chamada-marie-sklodowska-curie-intercambio-de-pessoal-2027" target="_blank" rel="noopener">DIRETRIZ FAPESB: CHAMADA MARIE SKLODOWSKA-CURIE (INTERCÂMBIO DE PESSOAL) - 2027</a></td>
                 <td class="pub">16/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">13/04/2027</td>
                 <td class="docs">—</td>
             </tr>
-<tr class="recent" data-status="aberto">
+<tr class="recent expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/Edital_2843097_SEI_2842333_Edital_n__19_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 19/2026 - Programa Capes/Universidade em Buffalo (Capes/UB) - Professor Visitante - formato, pdf, 139kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/estados-unidos/programa-capes-universidade-em-buffalo-capes-ub-professor-visitante" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">15/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">31/08/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/lista_listagem_2892345_lista_de_inscritos.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 19/2026 - Lista de inscritos - Programa CAPES/Universidade em Buffalo (CAPES/UB) - Professor Visitante - formato, pdf, 66,7kb</a> <span class="docdate">(10/09/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2945941_sei_2945293_edital_n__19_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 19/2026 - Programa CAPES/Universidade em Buffalo (CAPES/UB) - Professor Visitante - formato, pdf, 52kb</a> <span class="docdate">(15/12/2026)</span></li></ul></details></td>
             </tr>
 <tr class="recent" data-status="aberto">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2945965_sei_2943660_edital_28_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 28/2026 - Programa de Mobilidade Brasillinois, formato, pdf, 150kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/estados-unidos/programa-de-mobilidade-brasillinois" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">15/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">31/03/2027</td>
                 <td class="docs">—</td>
             </tr>
 <tr class="recent" data-status="aberto">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2945980_sei_2945324_edital_29_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 29/2026 - Programa CAPES/Cátedra Chico Mendes (Universidade de Birmingham) - formato, pdf, 191kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/reino-unido/programa-capes-catedra-chico-mendes-universidade-de-birmingham" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">15/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">24/02/2027</td>
                 <td class="docs">—</td>
             </tr>
 <tr class="recent" data-status="aberto">
@@ -251,25 +251,25 @@
                 <td class="deadline">15/02/2027</td>
                 <td class="docs">—</td>
             </tr>
-<tr class="recent" data-status="aberto">
+<tr class="recent expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2855421_sei_2854365_edital_n__23_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 23/2026 - Programa Nacional de Formação de Professores da Educação Básica (PARFOR), formato, pdf, 168kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/educacao-basica/parfor/parfor" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">11/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">17/11/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2875930_edital_23_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração Edital nº 23/2026 - Programa Nacional de Formação de Professores da Educação Básica (PARFOR), formato, pdf, 130kb</a> <span class="docdate">(11/08/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2943976_sei_2943519_edital_n__23_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 23/2026 - Programa Nacional de Formação de Professores da Educação Básica (PARFOR), formato, pdf, 58kb</a> <span class="docdate">(11/12/2026)</span></li></ul></details></td>
             </tr>
-<tr class="recent" data-status="aberto">
+<tr class="recent expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/09012026_Edital_2748950_SEI_2748603_Edital_Conjunto_n__1_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  Edições Panamá, Angola e México, formato pdf, 151kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/programa-caminhos-amefricanos" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">09/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">02/03/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">14</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/09012026_Edital_2748950_SEI_2748603_Edital_Conjunto_n__1_2026.pdf" target="_blank" rel="noopener">Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  EdiçõesPanamá, Angola e México, formato pdf, 151kb</a> <span class="docdate">(09/01/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/03022026_Edital_2762271_SEI_2757276_Edital_Conjunto_n__1_2026_CAPES_MIR_____1_.pdf" target="_blank" rel="noopener">Alteração do edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  EdiçõesPanamá, Angola e México, formato pdf, 81kb</a> <span class="docdate">(03/02/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/03022026_Edital_2762271_SEI_2757276_Edital_Conjunto_n__1_2026_CAPES_MIR_____1_.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração do edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  Edições Panamá, Angola e México, formato pdf, 81kb</a> <span class="docdate">(03/02/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/11022026_Edital_2766993_SEI_2766572_Edital_Conjunto_1_2026_.pdf" target="_blank" rel="noopener">Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  EdiçõesPanamá, Angola e México - Cumprimento de decisão judicial, formato pdf, 51kb</a> <span class="docdate">(11/02/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/11022026_Edital_2766993_SEI_2766572_Edital_Conjunto_1_2026_.pdf/@@display-file/file" target="_blank" rel="noopener">Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  Edições Panamá, Angola e México - Cumprimento de decisão judicial, formato pdf, 51kb</a> <span class="docdate">(11/02/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/13022026_Edital_2768872_SEI_2768349_Edital_Conjunto_n__1_2026____Retificacao_de_Decisao_Judicial.pdf" target="_blank" rel="noopener">Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  EdiçõesPanamá, Angola e México - Retificação do Cumprimento de decisão judicial, formato pdf, 52kb</a> <span class="docdate">(13/02/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/13022026_Edital_2768872_SEI_2768349_Edital_Conjunto_n__1_2026____Retificacao_de_Decisao_Judicial.pdf/@@display-file/file" target="_blank" rel="noopener">Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  Edições Panamá, Angola e México - Retificação do Cumprimento de decisão judicial, formato pdf, 52kb</a> <span class="docdate">(13/02/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/resultados-dos-editais/12032026_Lista_Listagem_2780399_Lista_de_Inscritos_Panama.pdf/@@display-file/file" target="_blank" rel="noopener">Lista de inscritos Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  Edições Panamá, Angola e México, formato pdf, 421kb</a> <span class="docdate">(09/03/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/resultados-dos-editais/12032026_Lista_Listagem_2780399_Lista_de_Inscritos_Panama.pdf" target="_blank" rel="noopener">Lista de inscritos Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  EdiçõesPanamá, Angola e México, formato pdf, 421kb</a> <span class="docdate">(12/03/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/resultados-dos-editais/01042026_Lista_Listagem_2788855_Lista_de_inscritos_Angola_e_Mexico.pdf/@@display-file/file" target="_blank" rel="noopener">Lista de inscritos Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  Edições Angola e México, formato pdf, 435kb</a> <span class="docdate">(23/03/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/resultados-dos-editais/01042026_Lista_Listagem_2788855_Lista_de_inscritos_Angola_e_Mexico.pdf" target="_blank" rel="noopener">Lista de inscritos Edital Conjunto nº 01/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  EdiçõesAngola e México, formato pdf, 435kb</a> <span class="docdate">(01/04/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2855428_sei_2855023_edital_conjunto_n__1_2026___prorrogacao.pdf/@@display-file/file" target="_blank" rel="noopener">Prorrogação Edital Conjunto nº 1/2026 - Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  Edições Panamá, Angola e México, formato pdf, 65,6kb</a> <span class="docdate">(09/07/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2879086_edital_conjunto_1_2026___prorrogacao.pdf/@@display-file/file" target="_blank" rel="noopener">Edital Conjunto nº 1/2026 - Prorrogação formato, pdf, 113kb</a> <span class="docdate">(17/08/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2942675_sei_2929316_edital_conjunto_n__1_2026___prorrogacao.pdf/@@display-file/file" target="_blank" rel="noopener">Edital Conjunto nº 1/2026 - Prorrogação - Edições Panamá, Angola e México - formato, pdf, 64,99kb</a> <span class="docdate">(09/12/2026)</span></li></ul></details></td>
             </tr>
 <tr class="recent" data-status="aberto">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/16012026_Edital_2753123_SEI_2753038_Edital_2_2026.pdf" target="_blank" rel="noopener">Edital nº 2/2026 - Pé-de-Meia Licenciaturas - formato, pdf, 81kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/educacao-basica/pe-de-meia-licenciaturas" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">09/12/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">30/12/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/19022026_Edital_2769828_SEI_2769557_Edital__2_2026.pdf" target="_blank" rel="noopener">Alteração do edital nº 2/2026 - Pé-de-Meia Licenciaturas - formato, pdf, 55kb</a> <span class="docdate">(19/02/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2942662_sei_2942187_edital_2_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 2/2026 - Pé-de-Meia Licenciaturas - formato, pdf, 58,77kb</a> <span class="docdate">(09/12/2026)</span></li></ul></details></td>
             </tr>
 <tr class="recent" data-status="aberto">
@@ -335,11 +335,11 @@
                 <td class="deadline">10/07/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr class="recent" data-status="aberto">
+<tr class="recent expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2905712_sei_2905378_edital_27_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital PAEP-EB nº 27/2026 - formato, pdf, 160kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/educacao-basica/programa-de-apoio-a-eventos-no-pais-para-a-educacao-basica-paep-eb" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">03/11/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">04/11/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2920795_edital_27_2026___alteracao___site.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital PAEP-EB nº 27/2026 - formato, pdf, 155kb</a> <span class="docdate">(03/11/2026)</span></li></ul></details></td>
             </tr>
 <tr class="recent" data-status="aberto">
@@ -351,10 +351,10 @@
             </tr>
 <tr data-status="aberto">
                 <td class="inst">CNPq</td>
-                <td class="title"><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/chamada-publica-cnpq-N-31-2026" target="_blank" rel="noopener">Chamada Pública CNPq/Petrobras N° 31/2026 - Projeto InspirAÇÃO</a></td>
+                <td class="title"><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/chamada-publica-cnpq-N-31-2026" target="_blank" rel="noopener">Chamada Pública CNPq/Petrobras nº 31/2026 - Projeto InspirAÇÃO</a></td>
                 <td class="pub">26/10/2026</td>
                 <td class="deadline">15/01/2027</td>
-                <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-31-2026/chamada-publica-cnpq-N-31-2026" target="_blank" rel="noopener">Chamada Pública CNPq/Petrobras nº 31/2026 - Projeto InspirAÇÃO</a> <span class="docdate">(26/10/2026)</span></li></ul></details></td>
+                <td class="docs">—</td>
             </tr>
 <tr class="expired" data-status="encerrado">
                 <td class="inst">FINEP</td>
@@ -363,11 +363,11 @@
                 <td class="deadline">23/11/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/22122025_Edital_2740775.pdf" target="_blank" rel="noopener">Edital nº 26/2025 - Política de Novação para Bolsistas e Ex-Bolsistas no Exterior, formato - pdf, 96kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/politica-de-novacao-para-bolsistas-e-ex-bolsistas-no-exterior" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">15/10/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">15/07/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">4</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/11052026_Edital_2817202_SEI_2816655_Edital_n__26_2025___Alteracao.pdf" target="_blank" rel="noopener">Alteração do edital nº 26/2025 - Política de Novação para Bolsistas e Ex-Bolsistas no Exterior, formato - pdf, 60,5kb</a> <span class="docdate">(11/05/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2878184_edital_26_2025___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 26/2025 - Alteração, formato, pdf, 114kb</a> <span class="docdate">(14/08/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2879083_edital_26_2025___retificacao.pdf/@@display-file/file" target="_blank" rel="noopener">Retificação_Edital nº 26/2025 - Alteração, formato, pdf, 115kb</a> <span class="docdate">(17/08/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2912764_sei_2912235_edital_26_2025___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 26/2025 - Política de Novação para Bolsistas e Ex-Bolsistas no Exterior, formato, pdf, 58,6kb</a> <span class="docdate">(15/10/2026)</span></li></ul></details></td>
             </tr>
 <tr class="expired" data-status="encerrado">
@@ -377,11 +377,11 @@
                 <td class="deadline">04/12/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital-no-5.pdf/@@display-file/file" target="_blank" rel="noopener">Edital Conjunto nº 5/2026 - Programa OBEDUC-EI - Observatório da Educação Especial Inclusiva</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/educacao-basica/observatorio-da-educacao-especial-inclusiva-obeduc-ei" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">07/10/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">26/11/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital-no-5.pdf/@@display-file/file" target="_blank" rel="noopener">Edital Conjunto nº 5/2026 - Programa OBEDUC-EI, formato, pdf, 9,67mb</a> <span class="docdate">(03/07/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2908701_sei_2908262_edital_conjunto_5_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração Edital Conjunto nº 5/2026 - Programa OBEDUC-EI formato, pdf, 54,6kb</a> <span class="docdate">(07/10/2026)</span></li></ul></details></td>
             </tr>
 <tr data-status="aberto">
@@ -391,11 +391,11 @@
                 <td class="deadline">07/01/2027</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2891614_sei_2891436_edital_26_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital n° 26/2026 - Programas CAPES/MATH/STIC/CLIMAT-AMSUD, formato - pdf, 237kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/programa-stic-amsud-capes" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">05/10/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">29/10/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2904194_sei_2903303_edital_conjunto_26_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Estudo de Ingressantes das Licenciaturas - Edital CAPES/INEP nº 26/2026</a> <span class="docdate">(29/09/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2906989_sei_2906818_edital_conjunto_n__26_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Estudo de Ingressantes das Licenciaturas - Edital CAPES/INEP nº 26/2026 - Alteração</a> <span class="docdate">(05/10/2026)</span></li></ul></details></td>
             </tr>
 <tr class="expired" data-status="encerrado">
@@ -419,35 +419,28 @@
                 <td class="deadline">14/01/2027</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/diretrizes-especificas-da-fapesb-chamada-biodversa-biodivfuture-2026-2027-novos-ecossistemas-biodiversidade-consequencias-socioecologicas-e-tragetorias-futuras/" target="_blank" rel="noopener">DIRETRIZES ESPECÍFICAS DA FAPESB – CHAMADA BIODIVERSA + “BIODIVFUTURE 2026 – 2027 – NOVOS ECOSSISTEMAS: BIODIVERSIDADE, CONSEQUÊNCIAS SOCIOECOLÓGICAS E TRAJETÓRIAS FUTURAS</a></td>
                 <td class="pub">17/09/2026</td>
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
-                <td class="inst">FAPESB</td>
-                <td class="title"><a href="https://www.fapesb.ba.gov.br/diretrizes-especificas-da-fapesb-chamada-biodversa-biodivfuture-2026-2027-novos-ecossistemas-biodiversidade-consequencias-socioecologicas-e-tragetorias-futuras/" target="_blank" rel="noopener">DIRETRIZES ESPECÍFICAS DA FAPESB – CHAMADA BIODVERSA + “BIODIVFUTURE 2026 – 2027 – NOVOS ECOSSISTEMAS: BIODIVERSIDADE, CONSEQUÊNCIAS SOCIOECOLÓGICAS E TRAGETÓRIAS FUTURAS”</a></td>
-                <td class="pub">17/09/2026</td>
-                <td class="deadline">—</td>
-                <td class="docs">—</td>
-            </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2886643_sei_2886062_edital_n___25_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 25/2026 - Edição 2027, formato, pdf, 145kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-no-pais/paep" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">16/09/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">20/10/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2896676_sei_2896323_edital_25_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 25/2026 - Edição 2027, formato, pdf, 50,3kb</a> <span class="docdate">(16/09/2026)</span></li></ul></details></td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2848691_sei_2847430_edital_n__21_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 21/2026 - Programa de Desenvolvimento da Pós-Graduação (PDPG) – Parcerias Estratégicas nos Estados VI – Rede de Pesquisa e Desenvolvimento da Região Nordeste, formato, pdf, 177kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/programas-estrategicos/desenvolvimento-regional/redes-de-pesquisa-e-desenvolvimento/programa-rede-de-pesquisa-e-desenvolvimento-da-regiao-nordeste" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">11/09/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">14/12/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2894158_sei_2893573_edital_n__21_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração Edital nº 21/2026 - Programa de Desenvolvimento da Pós-Graduação (PDPG) – Parcerias Estratégicas nos Estados VI – Rede de Pesquisa e Desenvolvimento da Região Nordeste, formato, pdf, 69,6kb</a> <span class="docdate">(11/09/2026)</span></li></ul></details></td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/diretrizes-especificas-da-fapesb-chamada-transnacional-conjunta-water4all-2026-2027-gestao-sustentavel-dos-recursos-hidricos/" target="_blank" rel="noopener">DIRETRIZES ESPECÍFICAS DA FAPESB – CHAMADA TRANSNACIONAL CONJUNTA WATER4ALL 2026 – 2027 “GESTÃO SUSTENTÁVEL DOS RECURSOS HÍDRICOS”</a></td>
                 <td class="pub">11/09/2026</td>
@@ -461,11 +454,11 @@
                 <td class="deadline">31/03/2027</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/19052026_Edital_2823166_EDITAL_CONJUNTO_4_2026___CAPES_CFN.pdf" target="_blank" rel="noopener">Edital Conjunto nº 4/2026, formato, pdf, 310kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/programas-estrategicos/formacao-de-recursos-humanos-em-areas-estrategicas/programa-de-desenvolvimento-da-pos-graduacao-pdpg-formacao-profissional-de-nutricionistas" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">01/09/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">18/09/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/documentos/edital_2863852_sei_2863595_edital_conjunto_n__4_2026___prorrogacao.pdf/@@display-file/file" target="_blank" rel="noopener">Prorrogação - Edital Conjunto nº 4/2026, formato, pdf, 52,5kb</a> <span class="docdate">(22/07/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2888100_sei_2886868_edital_conjunto_n__4_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital Conjunto nº 4/2026, formato, pdf, 52,6kb</a> <span class="docdate">(01/09/2026)</span></li></ul></details></td>
             </tr>
 <tr class="expired" data-status="encerrado">
@@ -482,11 +475,11 @@
                 <td class="deadline">09/10/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/20032026_Edital_2787827_SEI_2787352_Edital_6_2026.pdf" target="_blank" rel="noopener">Edital nº 06/2026 Programa Rede de Pesquisa e Desenvolvimento da Amazônia Legal - formato, pdf, 168kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/programas-estrategicos/desenvolvimento-regional/redes-de-pesquisa-e-desenvolvimento/programa-rede-de-pesquisa-e-desenvolvimento-da-amazonia-legal" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">18/08/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">19/11/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2879953_alteracao_edital_6_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 6/2026 Programa Rede de Pesquisa e Desenvolvimento da Amazônia Legal - formato, pdf, 125kb</a> <span class="docdate">(18/08/2026)</span></li></ul></details></td>
             </tr>
 <tr data-status="aberto">
@@ -496,18 +489,18 @@
                 <td class="deadline">—</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">4</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/08102025_Edital_2696973_SEI_2695934_Edital_17_2025__.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração do Edital nº 17/2025 - Programa Institucional de Doutorado Sanduíche no Exterior (PDSE), formato, pdf, 52kb</a> <span class="docdate">(08/10/2025)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/resultados-dos-editais/29102025_Lista_Listagem_2708089_PDSE.pdf/@@display-file/file" target="_blank" rel="noopener">Lista de inscrições do Edital nº 17/2025 - Primeira chamada Programa Institucional de Doutorado Sanduíche no Exterior (PDSE) - formato, pdf, 8,8mb</a> <span class="docdate">(24/10/2025)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/resultados-dos-editais/27042026_Lista_Listagem_2808119_Lista_de_inscricoes_homologadas_do_Edital_172025___PDSE___segunda_chamada___formato_pdf__2_.pdf/@@display-file/file" target="_blank" rel="noopener">Lista de inscrições do Edital nº 17/2025 - Segunda chamada Programa Institucional de Doutorado Sanduíche no Exterior (PDSE) - formato, pdf, 1,4mb</a> <span class="docdate">(24/04/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/lista_listagem_2878471_listagem_resultado_final_pdse_segunda_chamada.pdf/@@display-file/file" target="_blank" rel="noopener">Edital PDSE nº 17/2025 – segunda chamada – relação de aprovadas na análise técnica após a análise dos recursos - formato, pdf, 1,438kb</a> <span class="docdate">(14/08/2026)</span></li></ul></details></td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2851776_sei_2851450_edital_n__23_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 23/2026 - Programa de Desenvolvimento Acadêmico Indígena (PDAI), formato, pdf, 168kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/programas-estrategicos/desenvolvimento-regional/programa-de-desenvolvimento-academico-indigena-pdai" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">13/08/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">26/10/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2872644_edital_conjunto_23_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração Edital nº 23/2026 - Programa de Desenvolvimento Acadêmico Indígena (PDAI), formato, pdf, 102kb</a> <span class="docdate">(06/08/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/resultado_2881142_pdai_divulgacao_ppgs_bolsas_v-final_13-08-2026.pdf/@@display-file/file" target="_blank" rel="noopener">Relação dos Programas de Pós-Graduação (PPGs) - Edital nº 23/2026 - Programa de Desenvolvimento Acadêmico Indígena (PDAI), formato, pdf, 1.836kb</a> <span class="docdate">(13/08/2026)</span></li></ul></details></td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2873621_sei___23038-001405_2026_81.pdf/@@display-file/file" target="_blank" rel="noopener">Edital Conjunto nº 6/2026 - CAPES/CNJ - Apoio a Pesquisas Judiciárias, formato, pdf, 257kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/programas-estrategicos/formacao-de-recursos-humanos-em-areas-estrategicas/capes-cnj-apoio-a-pesquisas-judiciarias-constitucionais" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">07/08/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">02/10/2026</td>
                 <td class="docs">—</td>
             </tr>
 <tr class="expired" data-status="encerrado">
@@ -519,10 +512,10 @@
             </tr>
 <tr class="expired" data-status="encerrado">
                 <td class="inst">CNPq</td>
-                <td class="title"><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-21-2026/chamada-publica-cnpq-N-21-2026" target="_blank" rel="noopener">Chamada Pública CNPq/ERC Nº 21/2026</a></td>
+                <td class="title"><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-21-2026/chamada-publica-cnpq-N-21-2026" target="_blank" rel="noopener">Chamada Pública CNPq/ERC (Conselho Europeu de Pesquisa) Nº 21/2026</a></td>
                 <td class="pub">04/08/2026</td>
                 <td class="deadline">30/09/2026</td>
-                <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-21-2026/chamada-publica-cnpq-N-21-2026" target="_blank" rel="noopener">Chamada Pública CNPq/ERC (Conselho Europeu de Pesquisa) Nº 21/2026</a> <span class="docdate">(04/08/2026)</span></li></ul></details></td>
+                <td class="docs">—</td>
             </tr>
 <tr class="expired" data-status="encerrado">
                 <td class="inst">CNPq</td>
@@ -535,14 +528,14 @@
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/copy_of_13052026_Edital_2819298_SEI_2819065_Edital_17_2026.pdf" target="_blank" rel="noopener">Edital nº 17/2026 - seleção de projetos conjuntos de pesquisa por chamada no âmbito do Programa CAPES - AUGM</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/programa-capes-augm" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">27/07/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">01/07/2027</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2850525_sei_2848632_edital_n__17_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 17/2026 - Prorrogação, formato, pdf, 52,5kb</a> <span class="docdate">(01/07/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2865911_lista_de_inscritos.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 17/2026 - Relação das Inscrições Recebidas, formato, pdf, 178kb</a> <span class="docdate">(27/07/2026)</span></li></ul></details></td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/Edital_2800035_SEI_2799041_Edital_9__de_2026.pdf" target="_blank" rel="noopener">Edital Nº09/2026 - Programa CAPES/BRAFITEC, formato, pdf, 209kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/franca/programa-capes-brafitec" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">22/07/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">08/07/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/lista_listagem_2864548_sei_2863010_edital_minuta__.pdf/@@display-file/file" target="_blank" rel="noopener">Edital n° 9/2026 - Lista de Inscritos, formato, pdf, 398kb</a> <span class="docdate">(22/07/2026)</span></li></ul></details></td>
             </tr>
 <tr data-status="aberto">
@@ -559,18 +552,18 @@
                 <td class="deadline">08/10/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/28042026_Edital_2809885_SEI_2804920_Edital_Conjunto_3_2026.pdf" target="_blank" rel="noopener">Edital conjunto ProEB e Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  Edição Moçambique nº 3/2026 - formato, pdf, 128kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/programa-caminhos-amefricanos" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">14/07/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">26/05/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">3</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/Edital_2824561_Edital_Conjunto_n__03.2026.pdf" target="_blank" rel="noopener">Retificação - Edital Conjunto nº 3/2026 - ProEB e Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul - Edição Moçambique</a> <span class="docdate">(21/05/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/Edital_2827276_SEI_2826404_Edital_Conjunto_n__3_2026.pdf" target="_blank" rel="noopener">Alteração - Edital Conjunto nº 3/2026 - ProEB e Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul - Edição Moçambique</a> <span class="docdate">(26/05/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2858440_sei_2857414_edital_conjunto_n__3_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital conjunto ProEB e Programa Caminhos Amefricanos: Programa de Intercâmbios Sul-Sul -  Edição Moçambique nº 3/2026 - formato, pdf, 64,1kb</a> <span class="docdate">(14/07/2026)</span></li></ul></details></td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/sei_2849220_edital_n__22_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 22/2026 - Programa Institucional de Doutorado Sanduíche no Exterior (PDSE)- formato, pdf, 150kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/multinacional/programa-de-doutorado-sanduiche-no-exterior-pdse" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">14/07/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">18/11/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2858430_sei_2857160_edital_22_2026___alteracao.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração Edital nº 22/2026 - Programa Institucional de Doutorado Sanduíche no Exterior (PDSE)- formato, pdf, 47,4kb</a> <span class="docdate">(14/07/2026)</span></li></ul></details></td>
             </tr>
 <tr class="expired" data-status="encerrado">
@@ -580,39 +573,32 @@
                 <td class="deadline">03/09/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/chamada-gcub-mob-no-20262027-programa-de-mobilidade-internacional-do-gcub-gcub-mob/" target="_blank" rel="noopener">CHAMADA GCUB – MOB Nº 2026/2027 – PROGRAMA DE MOBILIDADE INTERNACIONAL DO GCUB (GCUB-MOB)</a></td>
                 <td class="pub">13/07/2026</td>
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">SETEC</td>
                 <td class="title"><a href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais/2026/SEI_6991254_chamada.pdf" target="_blank" rel="noopener">Chamada (documento Nº 6991254) para seleção de unidades da Rede Federal de Educação Profissional e Tecnológica e das redes públicas estaduais de Educação Profissional e Tecnológica, interessadas em receber apoio técnico para a implementação de programas de aprendizagem profissional articulados a cursos técnicos ou de qualificação profissional com componentes curriculares relacionados à sustentabilidade</a></td>
                 <td class="pub">13/07/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">09/08/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
-                <td class="inst">SETEC</td>
-                <td class="title"><a href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais/2026/SEI_6991254_chamada.pdf" target="_blank" rel="noopener">Chamada (documento Nº 6991254) para seleção de unidades da Rede Federal de Educação Profissional e Tecnológica e das redes públicas estaduais de Educação Profissional e Tecnológica, interessadas em receber apoio técnico para a implementação de programas de aprendizagem profissional articulados a cursos técnicos ou de qualificação profissional com componentes curriculares relacionados à sustentabilidade.</a></td>
-                <td class="pub">13/07/2026</td>
-                <td class="deadline">—</td>
-                <td class="docs">—</td>
-            </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">CNPq</td>
                 <td class="title"><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-25-2026/chamada-publica-cnpq-N-25-2026" target="_blank" rel="noopener">Chamada CNPq/MCTI nº 25/2026 - Endometriose e Saúde Menstrual</a></td>
                 <td class="pub">10/07/2026</td>
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">SETEC</td>
                 <td class="title"><a href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais/2026/sei_7012727_edital_5.pdf" target="_blank" rel="noopener">Edital nº 5 /2026 - Seleção de propostas de projetos de extensão voltados ao Acesso, à Permanência e ao Êxito no âmbito da Rede Federal de Educação Profissional, Científica e Tecnológica (RFEPCT).</a></td>
                 <td class="pub">08/07/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">27/07/2026</td>
                 <td class="docs">—</td>
             </tr>
 <tr data-status="aberto">
@@ -622,23 +608,23 @@
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/15052026_Edital_2821031_SEI_2819915_Edital_18_2026.pdf" target="_blank" rel="noopener">Edital CAPES Nº 18/2026 - Programa Cátedra Maison Du Brésil - pdf, 122kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/franca/programa-catedra-maison-du-bresil" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">07/07/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">03/07/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/Edital_2837190_SEI_2835880_Edital_18__2026___Alteracao.pdf" target="_blank" rel="noopener">Alteração Edital CAPES Nº 18/2026 - Programa Cátedra Maison Du Brésil - pdf, 56,1kb</a> <span class="docdate">(11/06/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/lista_listagem_2853883_lista_de_inscritos.pdf/@@display-file/file" target="_blank" rel="noopener">Lista de inscritos Edital CAPES Nº 18/2026 - Programa Cátedra Maison Du Brésil - pdf, 116kb</a> <span class="docdate">(07/07/2026)</span></li></ul></details></td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/edital-de-selecao-publica-no-017-2026-subvencao-economica-a-pesquisadesenvolvimento-e-inovacao-pdi-solucoes-de-sistemas-inteligentes-para-a-administracao-estadual-rodada-2/" target="_blank" rel="noopener">EDITAL DE SELEÇÃO PÚBLICA Nº 017/ 2026 Subvenção Econômica à Pesquisa,Desenvolvimento e Inovação (P,D&amp;I) Soluções de Sistemas Inteligentes para a Administração Estadual – Rodada 2</a></td>
                 <td class="pub">03/07/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">10/11/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">FAPESB</td>
-                <td class="title"><a href="https://www.fapesb.ba.gov.br/edital-fapesb-no-0182026-apoio-a-publicacao-cientifica-tecnologica-ou-de-popularizacao-das-ciencias/" target="_blank" rel="noopener">EDITAL FAPESB No 018/2026 – APOIO À PUBLICAÇÃO CIENTÍFICA, TECNOLÓGICA OU DE POPULARIZAÇÃO DAS CIÊNCIAS</a></td>
+                <td class="title"><a href="https://www.fapesb.ba.gov.br/edital-fapesb-no-0182026-apoio-a-publicacao-cientifica-tecnologica-ou-de-popularizacao-das-ciencias/" target="_blank" rel="noopener">EDITAL FAPESB Nº 018/2026 – APOIO À PUBLICAÇÃO CIENTÍFICA, TECNOLÓGICA OU DE POPULARIZAÇÃO DAS CIÊNCIAS</a></td>
                 <td class="pub">03/07/2026</td>
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
@@ -661,10 +647,10 @@
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/edital-no-0192026-ciencia-na-mesa-5-base-de-dados-e-sistemas-de-informacoes-para-tomada-de-decisao-em-soberania-alimentar-e-nutricional/" target="_blank" rel="noopener">EDITAL Nº 019/2026 – CIÊNCIA NA MESA 5: BASE DE DADOS E SISTEMAS DE INFORMAÇÕES PARA TOMADA DE DECISÃO EM SOBERANIA ALIMENTAR E NUTRICIONAL</a></td>
                 <td class="pub">03/07/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">25/02/2027</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">CNPq</td>
                 <td class="title"><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamamento-no-01-2026/chamamento-publico-01-2026" target="_blank" rel="noopener">Chamamento Público CNPq/FNDCT/MCTI Nº 01/2026 Para Participação no Programa de Apoio à Popularização da Ciência nas Unidades da Federação</a></td>
                 <td class="pub">02/07/2026</td>
@@ -678,7 +664,7 @@
                 <td class="deadline">10/08/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">CNPq</td>
                 <td class="title"><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-20-2026/chamada-publica-cnpq-N-20-2026" target="_blank" rel="noopener">Chamada Pública MCTI/CNPq/MIR/MMulheres/MPI Nº 20/2026 Atlânticas - Programa Beatriz Nascimento de Mulheres na Ciência</a></td>
                 <td class="pub">30/06/2026</td>
@@ -687,7 +673,7 @@
             </tr>
 <tr class="expired" data-status="encerrado">
                 <td class="inst">FINEP</td>
-                <td class="title"><a href="https://www.finep.gov.br/e/chamada-publica/222684/991625" target="_blank" rel="noopener">BRICs - CHAMADA PÚBLICA Cooperação Multilateral em Inovação</a></td>
+                <td class="title"><a href="https://www.finep.gov.br/e/chamada-publica/222684/991625" target="_blank" rel="noopener">BRICs - Chamada pública Cooperação Multilateral em Inovação</a></td>
                 <td class="pub">30/06/2026</td>
                 <td class="deadline">14/08/2026</td>
                 <td class="docs">—</td>
@@ -701,23 +687,16 @@
             </tr>
 <tr data-status="aberto">
                 <td class="inst">CAPES</td>
-                <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2844920.pdf/@@display-file/file" target="_blank" rel="noopener">Chamada Pública para Envio de Proposta de Curso Novo - Edital nº 20/2026 - Alteração</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/assuntos/editais-e-resultados-capes" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
+                <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2844920.pdf/@@display-file/file" target="_blank" rel="noopener">Chamada Pública para Envio de Proposta de Curso Novo - Edital nº 20/2026</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/assuntos/editais-e-resultados-capes" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">26/06/2026</td>
-                <td class="deadline">—</td>
-                <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2844920.pdf/@@display-file/file" target="_blank" rel="noopener">Chamada Pública para Envio de Proposta de Curso Novo - Edital nº 20/2026</a> <span class="docdate">(26/06/2026)</span></li></ul></details></td>
+                <td class="deadline">17/02/2027</td>
+                <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2844920.pdf/@@display-file/file" target="_blank" rel="noopener">Chamada Pública para Envio de Proposta de Curso Novo - Edital nº 20/2026 - Alteração</a> <span class="docdate">(26/06/2026)</span></li></ul></details></td>
             </tr>
 <tr class="expired" data-status="encerrado">
                 <td class="inst">FINEP</td>
                 <td class="title"><a href="https://www.finep.gov.br/e/chamada-publica/222684/986129" target="_blank" rel="noopener">FIP Conexões Startups – 2026</a></td>
                 <td class="pub">24/06/2026</td>
                 <td class="deadline">12/08/2026</td>
-                <td class="docs">—</td>
-            </tr>
-<tr data-status="aberto">
-                <td class="inst">CAPES</td>
-                <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/edital_2845089_sei_2843522_edital_n__11_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração Edital nº 11 - Programa Cátedra Jorge Amado, formato, pdf, 53,3kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/cuba/programa-catedra-jorge-amado" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
-                <td class="pub">23/06/2026</td>
-                <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
 <tr class="expired" data-status="encerrado">
@@ -734,18 +713,18 @@
                 <td class="deadline">01/12/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/01042026_Edital_2795382_SEI_2794361_Edital_8__de_2026.pdf" target="_blank" rel="noopener">Edital CAPES/DAAD Probral nº 08/2026, formato - pdf, 214kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/alemanha/probral" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">17/06/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">28/05/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/13042026_Edital_2801456_SEI_2800616_Edital_8_2026.pdf" target="_blank" rel="noopener">Alteração do Edital CAPES/DAAD Probral nº 08/2026, formato - pdf, 48kb</a> <span class="docdate">(13/04/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/lista_listagem_2841542_lista_de_inscritos.pdf/@@display-file/file" target="_blank" rel="noopener">Lista de Inscritos - Edital nº 08/2026, formato - pdf, 199 kb</a> <span class="docdate">(17/06/2026)</span></li></ul></details></td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/30032026_EDITAL72026CAPESCOFECUB.pdf" target="_blank" rel="noopener">Edital nº 07/2026 - CAPES/Cofecub, formato, pdf, 545kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/bolsas/bolsas-e-auxilios-internacionais/encontre-aqui/paises/franca/cofecub" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">17/06/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">09/06/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">4</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/Edital_2832325_EDITAL_7_2026___ALTERACAO.pdf" target="_blank" rel="noopener">Alteração do Edital nº 07/2026 - CAPES/Cofecub, formato, pdf, 143kb</a> <span class="docdate">(02/06/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/Edital_2832325_EDITAL_7_2026___ALTERACAO.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração - Edital nº 07/2026 - CAPES/Cofecub, formato, pdf, 143kb</a> <span class="docdate">(02/06/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/Lista_Listagem_2841501_Lista_de_inscritos.pdf/@@display-file/file" target="_blank" rel="noopener">Lista de inscritos  no Edital n° 7/2026 - Programa CAPES/COFECUB, formato, pdf, 116kb</a> <span class="docdate">(17/06/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/Lista_Listagem_2841501_Lista_de_inscritos.pdf/@@display-file/file" target="_blank" rel="noopener">Lista de inscritos - Edital n° 7/2026 - Programa CAPES/COFECUB, formato, pdf, 116kb</a> <span class="docdate">(17/06/2026)</span></li></ul></details></td>
             </tr>
 <tr data-status="aberto">
@@ -783,11 +762,11 @@
                 <td class="deadline">08/09/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/edital-0092026-apoio-a-organizacao-de-eventos/" target="_blank" rel="noopener">Edital 009/2026 – Apoio a Organização de Eventos</a></td>
                 <td class="pub">09/06/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">24/07/2026</td>
                 <td class="docs">—</td>
             </tr>
 <tr class="expired" data-status="encerrado">
@@ -811,11 +790,11 @@
                 <td class="deadline">18/09/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">CAPES</td>
                 <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/copy2_of_15042026_Edital_2803264_SEI_2802205_Edital_10_2026.pdf" target="_blank" rel="noopener">Edital nº 10/2026 - Programas CAPES/MATH/STIC/CLIMAT-AMSUD, formato - pdf, 283kb</a></td>
                 <td class="pub">25/05/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">30/06/2026</td>
                 <td class="docs"><details class="docs"><summary title="Documentos relacionados">2</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/25052026_Edital_2826286_SEI_2825187_Edital_10_2026___alteracao.pdf" target="_blank" rel="noopener">Alteração Edital nº 10/2026 - Programas CAPES/MATH/STIC/CLIMAT-AMSUD, formato - pdf, 53,1kb</a> <span class="docdate">(25/05/2026)</span></li><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/25052026_Edital_2826286_SEI_2825187_Edital_10_2026___alteracao.pdf" target="_blank" rel="noopener">Alteração do Edital  nº 10/2026 - Programas CAPES/MATH/STIC/CLIMAT-AMSUD, formato - pdf, 53,1kb</a> <span class="docdate">(25/05/2026)</span></li></ul></details></td>
             </tr>
 <tr class="expired" data-status="encerrado">
@@ -846,25 +825,18 @@
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">CNPq</td>
                 <td class="title"><a href="https://www.gov.br/cnpq/pt-br/chamadas/todas-as-chamadas/chamadas-2026/chamada-no-13-2026/chamada-publica-cnpq-N-13-2026" target="_blank" rel="noopener">Chamada CNPq/SETEC/MCTI N° 13/2026 - Apoio a Eventos de Promoção do Empreendedorismo e da Inovação no Brasil</a></td>
                 <td class="pub">28/04/2026</td>
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
-                <td class="inst">CAPES</td>
-                <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/23042026_Edital_2806958_SEI_2806040_Edital_11_2026.pdf" target="_blank" rel="noopener">Edital nº 11/2026 - Programa Cátedra Jorge Amado, formato, pdf, 196kb</a></td>
-                <td class="pub">23/04/2026</td>
-                <td class="deadline">—</td>
-                <td class="docs">—</td>
-            </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">SETEC</td>
                 <td class="title"><a href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais/2025/edital12026.pdf" target="_blank" rel="noopener">Edital 1/2026 - Chamada Pública de Adesão dos Institutos Federais de Educação, Ciência e Tecnologia, do Centro Federal de Educação Tecnológica Celso Suckow da Fonseca, do Centro Federal de Educação Tecnológica de Minas Gerais e do Colégio Pedro II, com objetivo de capacitação técnica para submissão de propostas em futuros editais de Unidades Embrapii.</a> <a class="page-link" href="https://www.gov.br/mec/pt-br/acesso-a-informacao/institucional/estrutura-organizacional/orgaos-especificos-singulares/secretaria-de-educacao-profissional/editais/2026" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
                 <td class="pub">14/04/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">18/05/2026</td>
                 <td class="docs">—</td>
             </tr>
 <tr class="expired" data-status="encerrado">
@@ -916,7 +888,7 @@
                 <td class="deadline">25/11/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/edital-fapesb-n-052026-move-2026-participacao-de-pesquisadores-em-eventos-no-exterior/" target="_blank" rel="noopener">EDITAL FAPESB N° 05/2026 MOVE 2026 – PARTICIPAÇÃO DE PESQUISADORES EM EVENTOS NO EXTERIOR</a></td>
                 <td class="pub">10/03/2026</td>
@@ -930,14 +902,14 @@
                 <td class="deadline">31/08/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/chamada-fundacao-de-amparo-a-pesquisa-da-bahiasectisemafgb-no-012026/" target="_blank" rel="noopener">Chamada Fundação de Amparo à Pesquisa da Bahia/SECTI/SEMA/FGB nº 01/2026</a></td>
                 <td class="pub">04/03/2026</td>
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/edital-fapesbsectiiel-no-0042026-chamada-estrategica-fapesbsectiiel/" target="_blank" rel="noopener">EDITAL FAPESB/SECTI/IEL nº 004/2026 – Chamada Estratégica FAPESB/SECTI/IEL</a></td>
                 <td class="pub">04/03/2026</td>
@@ -957,6 +929,13 @@
                 <td class="pub">13/02/2026</td>
                 <td class="deadline">31/08/2026</td>
                 <td class="docs">—</td>
+            </tr>
+<tr data-status="aberto">
+                <td class="inst">CAPES</td>
+                <td class="title"><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/21012026_SEI_2755273_Edital_3_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Edital nº 3/2026 - Programa Brasileiro de Professores no CERN - formato, pdf, 134kb</a> <a class="page-link" href="https://www.gov.br/capes/pt-br/acesso-a-informacao/acoes-e-programas/educacao-basica/programas-de-cooperacao-internacional-de-formacao-de-professores-da-educacao-basica/programa-brasileiro-de-professores-no-cern" target="_blank" rel="noopener" title="Página do edital" aria-label="Página do edital"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg></a></td>
+                <td class="pub">11/02/2026</td>
+                <td class="deadline">—</td>
+                <td class="docs"><details class="docs"><summary title="Documentos relacionados">1</summary><ul><li><a href="https://www.gov.br/capes/pt-br/centrais-de-conteudo/editais/11022026_Edital_2767024_SEI_2766574_Edital_3_2026.pdf/@@display-file/file" target="_blank" rel="noopener">Alteração do edital nº 3/2026 - Programa Brasileiro de Professores no CERN - formato, pdf, 53kb</a> <span class="docdate">(11/02/2026)</span></li></ul></details></td>
             </tr>
 <tr class="expired" data-status="encerrado">
                 <td class="inst">FINEP</td>
@@ -1000,18 +979,18 @@
                 <td class="deadline">31/08/2026</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr data-status="fora-da-fonte">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/diretrizes-especificas-da-fapesb-chamada-para-submissao-de-propostas-do-programa-de-intercambio-de-pessoal-msca-se-em-coordenacao-com-o-horizonte-europa-2/" target="_blank" rel="noopener">DIRETRIZES ESPECÍFICAS DA FAPESB – Chamada para submissão de propostas do programa de Intercâmbio de Pessoal (MSCA SE) em coordenação com o Horizonte Europa</a></td>
                 <td class="pub">29/01/2026</td>
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="aberto">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.fapesb.ba.gov.br/edital-fapesbsecti-no-0032026-apoio-a-pesquisas-e-inovacoes-para-a-defesa-nacional-e-a-seguranca-publica/" target="_blank" rel="noopener">EDITAL FAPESB/SECTI nº 003/2026 – Apoio a Pesquisas e Inovações para a Defesa Nacional e a Segurança Pública</a></td>
                 <td class="pub">20/01/2026</td>
-                <td class="deadline">—</td>
+                <td class="deadline">05/05/2026</td>
                 <td class="docs">—</td>
             </tr>
 <tr data-status="aberto">
@@ -1140,11 +1119,11 @@
                 <td class="deadline">—</td>
                 <td class="docs">—</td>
             </tr>
-<tr data-status="antigo">
+<tr class="expired" data-status="encerrado">
                 <td class="inst">FAPESB</td>
                 <td class="title"><a href="https://www.ba.gov.br/fapesb/edital-no-00132025-ciencia-na-mesa-4-comunicacao-seguranca-alimentar-e-nutricional" target="_blank" rel="noopener">EDITAL Nº 0013/2025 – CIÊNCIA NA MESA 4: COMUNICAÇÃO, SEGURANÇA ALIMENTAR E NUTRICIONAL</a></td>
                 <td class="pub">31/07/2025</td>
-                <td class="deadline">—</td>
+                <td class="deadline">10/11/2025</td>
                 <td class="docs">—</td>
             </tr>
 <tr data-status="antigo">
