@@ -15,7 +15,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from crawler.http_utils import fetch_text, make_client
-from crawler.pdf_utils import backfill_pdf_dates
+from crawler.pdf_utils import backfill_pdf_dates, backfill_pdf_deadlines
 
 # Palavras que identificam o título de um edital/chamada
 _EDITAL_KEYWORDS = (
@@ -253,11 +253,13 @@ class SetecParser:
                         error_count += 1
                         logger.exception("Error parsing SETEC item: %s", e)
 
-            # A página não traz data; a data de criação do PDF serve de aproximação
+            # A página não traz data; a data de criação do PDF serve de aproximação.
+            # O prazo só existe no texto do PDF.
             try:
                 await backfill_pdf_dates(client, db, self.institution)
+                await backfill_pdf_deadlines(client, db, self.institution)
             except Exception:
-                logger.exception("SETEC: falha ao buscar datas nos PDFs")
+                logger.exception("SETEC: falha ao buscar datas e prazos nos PDFs")
 
         return {
             "institution": self.institution,

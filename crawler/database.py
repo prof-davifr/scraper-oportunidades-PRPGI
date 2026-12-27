@@ -9,6 +9,9 @@ from typing import Literal
 
 import pandas as pd
 
+from crawler.consolidate import OPEN_ONLY_SOURCES, consolidate_editais
+from crawler.deadlines import current_deadline, parse_deadlines
+
 logger = logging.getLogger(__name__)
 
 AddResult = Literal["inserted", "duplicate"]
@@ -19,6 +22,10 @@ STATUS_NO_DEADLINE = "Sem prazo"
 
 # Sem prazo informado, o edital sai da vista padrão depois deste tempo
 STALE_DAYS = 365
+
+# Dias fora da lista, contados até a última coleta boa da fonte, para o edital
+# sem prazo sair da vista padrão (tolera uma coleta parcial)
+DELISTED_DAYS = 7
 
 # Ícone "abrir página" (seta para fora de uma caixa), herda a cor do link
 PAGE_ICON_SVG = (
@@ -61,6 +68,21 @@ def is_stale(publication_date, deadline, today: date | None = None) -> bool:
     return ((today or date.today()) - published).days > STALE_DAYS
 
 
+def is_delisted(institution: str, last_seen, source_last_ok) -> bool:
+    """A fonte lista só editais abertos e deixou de listar este há mais de uma semana.
+
+    A conta vai até a última coleta boa: uma fonte fora do ar não esconde nada.
+    """
+    if institution not in OPEN_ONLY_SOURCES:
+        return False
+    try:
+        seen = date.fromisoformat(str(last_seen or "")[:10])
+        last_ok = date.fromisoformat(str(source_last_ok or "")[:10])
+    except ValueError:
+        return False
+    return (last_ok - seen).days > DELISTED_DAYS
+
+
 class OpportunityDatabase:
     """Persistence layer for scraped funding opportunities."""
 
@@ -90,17 +112,22 @@ class OpportunityDatabase:
                     deadline TEXT,
                     status TEXT,
                     captured_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    page_url TEXT
+                    page_url TEXT,
+                    last_seen TEXT,
+                    pdf_deadlines TEXT
                 )
                 """
             )
             cursor.execute(
                 "CREATE TABLE IF NOT EXISTS source_health (institution TEXT PRIMARY KEY, last_ok TEXT NOT NULL)"
             )
-            # Bancos anteriores à coluna page_url (página onde o documento aparece)
+            # Bancos anteriores a cada coluna: page_url (página onde o documento
+            # aparece), last_seen (último dia em que a fonte listou o edital) e
+            # pdf_deadlines (prazos lidos no PDF; NULL = PDF ainda não lido)
             cols = {row[1] for row in cursor.execute("PRAGMA table_info(opportunities)")}
-            if "page_url" not in cols:
-                cursor.execute("ALTER TABLE opportunities ADD COLUMN page_url TEXT")
+            for col in ("page_url", "last_seen", "pdf_deadlines"):
+                if col not in cols:
+                    cursor.execute(f"ALTER TABLE opportunities ADD COLUMN {col} TEXT")
             conn.commit()
 
     def _generate_uid(self, title: str, link: str) -> str:
@@ -137,8 +164,8 @@ class OpportunityDatabase:
                 cursor = conn.cursor()
                 cursor.execute(
                     """
-                    INSERT INTO opportunities (uid, institution, title, link, description, publication_date, deadline, status, page_url)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO opportunities (uid, institution, title, link, description, publication_date, deadline, status, page_url, last_seen)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         uid,
@@ -150,6 +177,7 @@ class OpportunityDatabase:
                         deadline,
                         status,
                         page_url,
+                        date.today().isoformat(),
                     ),
                 )
                 self._update_deadline(cursor, institution, link, deadline)
@@ -165,10 +193,11 @@ class OpportunityDatabase:
                         """
                         UPDATE opportunities
                         SET publication_date = COALESCE(NULLIF(publication_date, ''), ?),
-                            page_url = COALESCE(NULLIF(page_url, ''), NULLIF(?, ''))
+                            page_url = COALESCE(NULLIF(page_url, ''), NULLIF(?, '')),
+                            last_seen = ?
                         WHERE uid = ?
                         """,
-                        (pub_date, page_url, uid),
+                        (pub_date, page_url, date.today().isoformat(), uid),
                     )
                     self._update_deadline(cur, institution, link, deadline)
                     conn.commit()
@@ -304,6 +333,51 @@ class OpportunityDatabase:
             conn.commit()
             return cur.rowcount > 0
 
+    def get_deadline_unread(self, institution: str, since: str, limit: int, wanted) -> list[str]:
+        """Até `limit` links cujo PDF ainda não foi lido à procura do prazo.
+
+        Só os publicados desde `since` (ISO) ou sem data, com `wanted(title)`
+        verdadeiro. Os mais novos primeiro.
+        """
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute(
+                """
+                SELECT title, link FROM opportunities
+                WHERE institution = ? AND pdf_deadlines IS NULL AND COALESCE(link, '') <> ''
+                  AND (COALESCE(publication_date, '') = '' OR publication_date >= ?)
+                ORDER BY publication_date DESC, id DESC
+                """,
+                (institution, since),
+            ).fetchall()
+        return list(dict.fromkeys(str(link) for title, link in rows if wanted(str(title or ""))))[:limit]
+
+    def set_pdf_deadlines(self, institution: str, link: str, deadlines: list[date]) -> None:
+        """Grava os prazos lidos no PDF (lista vazia = lido, sem prazo)."""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                "UPDATE opportunities SET pdf_deadlines = ? WHERE institution = ? AND link = ?",
+                (",".join(d.isoformat() for d in deadlines), institution, link),
+            )
+            conn.commit()
+
+    def refresh_pdf_deadlines(self, institution: str, today: date | None = None) -> None:
+        """Leva ao campo `deadline` o prazo da vez entre os lidos no PDF.
+
+        Um edital com várias chamadas passa para o prazo seguinte quando um vence.
+        """
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute(
+                "SELECT id, pdf_deadlines FROM opportunities WHERE institution = ? AND COALESCE(pdf_deadlines, '') <> ''",
+                (institution,),
+            ).fetchall()
+            for row_id, saved in rows:
+                current = current_deadline(parse_deadlines(saved), today)
+                if current:
+                    conn.execute(
+                        "UPDATE opportunities SET deadline = ? WHERE id = ?", (current.strftime("%d/%m/%Y"), row_id)
+                    )
+            conn.commit()
+
     def _format_date(self, value) -> str:
         """Converte data ISO (YYYY-MM-DD) para DD/MM/YYYY para exibição.
         Aceita também timestamps ISO completos (YYYY-MM-DDTHH:MM:SS...)."""
@@ -326,13 +400,17 @@ class OpportunityDatabase:
             cur = conn.cursor()
             cur.execute(
                 """
-                SELECT id, institution, title, description, link,
-                       publication_date, deadline, page_url
-                FROM opportunities
+                SELECT o.id, o.institution, o.title, o.description, o.link,
+                       o.publication_date, o.deadline, o.page_url, o.pdf_deadlines,
+                       COALESCE(o.last_seen, substr(o.captured_at, 1, 10)) AS last_seen, h.last_ok
+                FROM opportunities o LEFT JOIN source_health h ON h.institution = o.institution
                 """
             )
             cols = [d[0] for d in cur.description]
-            return [dict(zip(cols, row, strict=False)) for row in cur.fetchall()]
+            rows = [dict(zip(cols, row, strict=False)) for row in cur.fetchall()]
+        for row in rows:
+            row["delisted"] = is_delisted(row["institution"], row["last_seen"], row.pop("last_ok"))
+        return rows
 
     def export_to_spreadsheet(
         self,
@@ -353,9 +431,7 @@ class OpportunityDatabase:
         Export ordering is deterministic (institution/title/link/id).
         """
         if consolidate:
-            from crawler.consolidate import consolidate_editais
-
-            groups = consolidate_editais(self._fetch_all_rows())
+            groups = consolidate_editais(self._fetch_all_rows(), today)
             data = []
             for g in groups:
                 related_text = " ; ".join(f"{r['title']} | {r['link']}" for r in g["related"])
@@ -401,12 +477,19 @@ class OpportunityDatabase:
         return csv_path, xlsx_path
 
     @staticmethod
-    def _row_attrs(recent: str, pub_date, deadline, today: date | None) -> tuple[str, int]:
+    def _row_attrs(recent: str, pub_date, deadline, today: date | None, delisted: bool = False) -> tuple[str, int]:
         """Atributos do <tr>: classes (recent/expired) e data-status; e 1 se sai da vista padrão."""
         closed = deadline_status(deadline, today) == STATUS_CLOSED
         classes = [c for c in ("recent" if recent else "", "expired" if closed else "") if c]
         cls = f' class="{" ".join(classes)}"' if classes else ""
-        status = "encerrado" if closed else "antigo" if is_stale(pub_date, deadline, today) else "aberto"
+        if closed:
+            status = "encerrado"
+        elif is_stale(pub_date, deadline, today):
+            status = "antigo"
+        elif delisted and deadline_status(deadline, today) == STATUS_NO_DEADLINE:
+            status = "fora-da-fonte"
+        else:
+            status = "aberto"
         return f'{cls} data-status="{status}"', int(status != "aberto")
 
     @staticmethod
@@ -433,8 +516,9 @@ class OpportunityDatabase:
                 expansível (coluna "Documentos").
             today: data de referência para marcar prazos encerrados (padrão: hoje).
 
-        Editais com prazo encerrado, e os sem prazo lançados há mais de um ano,
-        continuam no HTML, escondidos por padrão; o seletor "Situação" os mostra.
+        Editais com prazo encerrado, e os sem prazo lançados há mais de um ano ou
+        que saíram da lista da fonte, continuam no HTML, escondidos por padrão; o
+        seletor "Situação" os mostra.
         """
         closed_count = 0
         # Símbolo IFBA embutido como data URI (mantém o HTML standalone)
@@ -442,9 +526,7 @@ class OpportunityDatabase:
         logo_b64 = base64.b64encode(logo_svg.read_bytes()).decode("ascii")
 
         if consolidate:
-            from crawler.consolidate import consolidate_editais
-
-            groups = consolidate_editais(self._fetch_all_rows())
+            groups = consolidate_editais(self._fetch_all_rows(), today)
             totals: dict[str, int] = {}
             for g in groups:
                 totals[g["institution"]] = totals.get(g["institution"], 0) + 1
@@ -481,7 +563,7 @@ class OpportunityDatabase:
                     )
                 else:
                     docs_cell = "—"
-                row_attrs, closed = self._row_attrs(recent, pub_date, deadline, today)
+                row_attrs, closed = self._row_attrs(recent, pub_date, deadline, today, g["delisted"])
                 closed_count += closed
                 rows_html += f"""<tr{row_attrs}>
                 <td class="inst">{inst}</td>
@@ -671,9 +753,9 @@ class OpportunityDatabase:
       <option value="90">Últimos 90 dias</option>
     </select>
     <select id="filterStatus" onchange="filterTable()">
-      <option value="abertos" selected>Esconder encerrados e antigos sem prazo</option>
-      <option value="">Incluir encerrados e antigos ({closed_count})</option>
-      <option value="encerrados">Só encerrados e antigos ({closed_count})</option>
+      <option value="abertos" selected>Esconder encerrados e inativos</option>
+      <option value="">Incluir encerrados e inativos ({closed_count})</option>
+      <option value="encerrados">Só encerrados e inativos ({closed_count})</option>
     </select>
   </div>
   <div class="table-wrap">

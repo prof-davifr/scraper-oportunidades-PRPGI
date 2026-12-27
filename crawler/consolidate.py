@@ -13,7 +13,10 @@ número detectável são agrupados apenas por título normalizado.
 import re
 import unicodedata
 from collections import Counter
+from datetime import date
 from typing import Any
+
+from crawler.deadlines import current_deadline, merge_deadlines, parse_deadlines
 
 # ---------------------------------------------------------------------------
 # Normalização de título
@@ -37,7 +40,7 @@ def normalize_title(title: str) -> str:
     while prev != s:
         prev = s
         s = _SIZE_RE.sub("", s)
-    s = re.sub(r"[,;\-–—\s]+$", "", s)
+    s = re.sub(r"[.,;\-–—\s]+$", "", s)
     s = re.sub(r"\s+", " ", s).strip()
     return s
 
@@ -166,8 +169,9 @@ _SUBJECT_RELATED_STARTS = (
     "lista",
     "relação",
     "relacao",
-    "retificad",
-    "alterad",
+    "retifica",
+    "altera",
+    "prorroga",
     "homologa",
     "anexo",
     "aviso de",
@@ -261,37 +265,106 @@ def _date_ordinal(value: str) -> tuple[int, int, int]:
     return (0, 0, 0)
 
 
-def consolidate_editais(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+# Fontes com uma página por edital, em que a lista só traz os abertos: o link
+# identifica o edital, e quem sai da lista encerrou. Na CAPES e na SETEC o link é
+# um PDF, às vezes o mesmo em editais diferentes.
+OPEN_ONLY_SOURCES = frozenset({"CNPq", "FINEP", "FAPESB"})
+
+
+_NUM_WITHOUT_YEAR_RE = re.compile(r"edital\s+n[º°oª]?\.?\s*(\d{1,4})\b(?!\s*/)", re.I)
+
+
+def _infer_missing_year(units: list[dict[str, Any]]) -> None:
+    """Liga ao edital a alteração que cita só o número ("Alteração - Edital nº 11 - ...").
+
+    O ano é o da publicação, e o assunto precisa ser parecido com o do edital.
+    """
+    by_ref: dict[tuple, dict[str, Any]] = {}
+    for u in units:
+        if u["_ref"] and not u["_related"]:
+            by_ref.setdefault((u["institution"], *u["_ref"]), u)
+    for u in units:
+        m = _NUM_WITHOUT_YEAR_RE.search(u["_norm"])
+        if u["_ref"] or not u["_related"] or not m:
+            continue
+        ref = ("edital", m.group(1).lstrip("0") or "0", (u.get("publication_date") or "")[:4])
+        edital = by_ref.get((u["institution"], *ref))
+        subject = u["_norm"][m.end() :]
+        if edital and _jaccard(subject, edital["_subject"]) >= 0.5:
+            u["_ref"], u["_subject"] = ref, edital["_subject"]
+
+
+def _merge_same_page(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Junta os registros da mesma página, que mudou de título na fonte.
+
+    Fica o título visto por último. Títulos com números de edital diferentes não
+    se juntam.
+    """
+    kept: list[dict[str, Any]] = []
+    by_page: dict[tuple, list[dict[str, Any]]] = {}
+    for r in sorted(rows, key=lambda r: (r.get("last_seen") or "", r.get("id") or 0), reverse=True):
+        link = (r.get("link") or "").rstrip("/")
+        ref = extract_ref(r.get("title", ""))
+        same_page = by_page.setdefault((r.get("institution", ""), link), [])
+        newer = next((k for k in same_page if not ref or extract_ref(k["title"]) in (None, ref)), None)
+        if r.get("institution") not in OPEN_ONLY_SOURCES or not link or newer is None:
+            r = dict(r)
+            same_page.append(r)
+            kept.append(r)
+            continue
+        for field in ("publication_date", "deadline", "description"):
+            newer[field] = newer.get(field) or r.get(field)
+        newer["delisted"] = bool(newer.get("delisted") and r.get("delisted"))
+    return kept
+
+
+def _group_deadline(primary: dict[str, Any], grp: list[dict[str, Any]], today: date | None) -> str:
+    """Prazo do edital: o dos PDFs, contadas as alterações, ou o informado pela fonte."""
+    docs = sorted(grp, key=lambda u: (u["_related"], _date_ordinal(u.get("publication_date") or "")))
+    current = current_deadline(merge_deadlines(d for u in docs for d in u["_pdf_deadlines"]), today)
+    if current:
+        return current.strftime("%d/%m/%Y")
+    return primary.get("deadline") or next((u["deadline"] for u in grp if u.get("deadline")), "")
+
+
+def consolidate_editais(rows: list[dict[str, Any]], today: date | None = None) -> list[dict[str, Any]]:
     """Agrupa registros de um mesmo edital.
 
     Args:
         rows: lista de dicts com as chaves institution, title, link,
             publication_date, deadline, description e opcionalmente id e
-            page_url (página do edital quando link é o PDF).
+            page_url (página do edital quando link é o PDF), pdf_deadlines
+            (prazos lidos no PDF), last_seen e delisted (saiu da lista da fonte).
+        today: data de referência para escolher entre os prazos (padrão: hoje).
 
     Returns:
         Lista de grupos consolidados:
             {
                 "institution", "title", "link", "publication_date", "deadline",
-                "description", "page_url", "docs_count", "latest_date",
+                "description", "page_url", "docs_count", "latest_date", "delisted",
                 "related": [{"title", "link", "publication_date"}, ...]
             }
     """
     # 1) deduplica títulos idênticos (mesmo documento listado em várias páginas)
     units: list[dict[str, Any]] = []
-    seen = set()
-    for r in sorted(rows, key=lambda r: r.get("id") or 0):
+    seen: dict[tuple, dict[str, Any]] = {}
+    for r in sorted(_merge_same_page(rows), key=lambda r: r.get("id") or 0):
         norm = normalize_title(r.get("title", ""))
         key = (r.get("institution", ""), norm)
+        deadlines = parse_deadlines(r.get("pdf_deadlines"))
         if key in seen:
+            seen[key]["_pdf_deadlines"].append(deadlines)
+            seen[key]["delisted"] = bool(seen[key].get("delisted") and r.get("delisted"))
             continue
-        seen.add(key)
-        unit = dict(r)
+        unit = seen[key] = dict(r)
+        unit["_pdf_deadlines"] = [deadlines]
         unit["_norm"] = norm
         unit["_ref"] = extract_ref(r.get("title", ""))
         unit["_subject"] = extract_subject(r.get("title", "")) or ""
         unit["_related"] = is_related_doc(r.get("title", ""))
         units.append(unit)
+
+    _infer_missing_year(units)
 
     # 2) agrupa por referência (instituição, tipo, número, ano)
     by_ref: dict[tuple, list[dict]] = {}
@@ -347,12 +420,13 @@ def consolidate_editais(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "title": primary["title"],
                 "link": primary["link"],
                 "publication_date": primary.get("publication_date") or "",
-                "deadline": primary.get("deadline") or "",
+                "deadline": _group_deadline(primary, grp, today),
                 "description": primary.get("description") or "",
                 # página do edital: a do principal ou, sem ela, a de um relacionado
                 "page_url": primary.get("page_url") or next((u["page_url"] for u in grp if u.get("page_url")), ""),
                 "docs_count": len(grp),
                 "latest_date": sort_date,
+                "delisted": all(u.get("delisted") for u in grp),
                 "related": [
                     {
                         "title": u["title"],

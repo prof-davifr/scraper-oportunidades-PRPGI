@@ -326,6 +326,16 @@ class TestCapesParser:
         assert result["new"] == 0
 
 
+def test_capes_program_link_does_not_point_to_the_edit_page():
+    from bs4 import BeautifulSoup
+
+    from crawler.parsers.capes import CapesParser
+
+    page = '<a href="https://www.gov.br/capes/acoes-e-programas/cern/edit">CERN</a>'
+    urls = CapesParser()._get_program_urls(BeautifulSoup(page, "html.parser"))
+    assert urls == [("CERN", "https://www.gov.br/capes/acoes-e-programas/cern")]
+
+
 # ---- FapesbParser tests ----
 def _fapesb_row(title, href, status="Abertos", when="15/12/2026"):
     return f"""<tr>
@@ -342,7 +352,10 @@ async def _run_fapesb(db, rows, detail="<main>Publicado: 16/12/2026 Texto</main>
     pages = {parser.list_url: f"<main><table><tbody>{''.join(rows)}</tbody></table></main>"}
 
     async def get(url, **_kwargs):
-        return httpx.Response(200, text=pages.get(url, detail), request=httpx.Request("GET", url))
+        request = httpx.Request("GET", url)
+        if url.endswith(".pdf"):
+            return httpx.Response(200, content=b"%PDF-" + url.rsplit("/", 1)[-1].encode(), request=request)
+        return httpx.Response(200, text=pages.get(url, detail), request=request)
 
     with patch("httpx.AsyncClient") as mock_client_cls:
         mock_client = AsyncMock()
@@ -393,7 +406,30 @@ class TestFapesbParser:
         assert _find_known(f"https://www.ba.gov.br/fapesb/{slug}", known) is None
 
     @pytest.mark.asyncio
-    async def test_page_without_table_is_an_error(self, tmp_db):
+    async def test_extended_deadline_comes_from_the_errata(self, tmp_db, monkeypatch):
+        detail = """<main>Publicado: 03/07/2026
+            <a href="/files/Edital.pdf">Edital</a> <a href="/files/Edital.pdf">Baixar</a>
+            <a href="/files/Errata_1.pdf">Errata 1</a>
+            <a href="/files/Resultado.pdf">Resultado</a></main>"""
+        texts = {
+            "Edital.pdf": "Término do prazo para envio da proposta Até 17h do dia 01/03/2027",
+            "Errata_1.pdf": "Término do prazo para envio da proposta Até 17h do dia 20/03/2027",
+        }
+        read = []
+
+        def fake_text(data, max_pages):
+            read.append(data.decode()[5:])
+            return texts[read[-1]]
+
+        monkeypatch.setattr("crawler.parsers.fapesb.pdf_text", fake_text)
+        rows = [_fapesb_row("EDITAL 1/2026", "/fapesb/edital-1")]
+        await _run_fapesb(tmp_db, rows, detail)
+        assert tmp_db._fetch_all_rows()[0]["deadline"] == "20/03/2027"
+        assert read == ["Edital.pdf", "Errata_1.pdf"]
+
+    @pytest.mark.asyncio
+    async def test_page_without_table_is_an_error(self, tmp_db, monkeypatch):
+        monkeypatch.setattr("crawler.parsers.fapesb._LIST_DELAY", 0)
         result = await _run_fapesb(tmp_db, [])
         assert (result["processed"], result["errors"]) == (0, 1)
 

@@ -32,6 +32,17 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
 
 ## Backlog
 
+- [x] **CAPES e SETEC sem nenhum prazo; FAPESB com 1 em 7.** **Feito em 27/12/2026:**
+      o prazo sai do texto dos PDFs (`crawler/deadlines.py`), com as alterações e
+      erratas que o prorrogam. Ficam sem prazo os editais de fluxo contínuo ou por
+      ciclos e os que têm o PDF só em imagem.
+- [x] **Edital sem prazo que saiu da fonte continuava na página** (4 do CNPq, 12 da
+      FAPESB, 1 da FINEP). **Feito em 27/12/2026:** sai da vista padrão depois de 7
+      dias fora da lista. O portal da FAPESB mostra os 12 como "Fechados".
+- [x] **Mesmo edital em duas linhas quando a fonte muda o título.** **Feito em
+      27/12/2026:** registros com a mesma página viram uma linha, com o título atual.
+- [x] **CAPES: erro 401 na página do programa de professores no CERN.** **Feito em
+      27/12/2026:** o link publicado apontava para a edição da página (`/edit`).
 - [x] **Edital aberto do CNPq sumia da página depois de prorrogado.** O prazo
       salvo nunca mudava, e a chamada 31/2026 (de 08/12/2026 para 15/01/2027)
       ficou como encerrada. **Feito em 24/12/2026:** o prazo segue a fonte, por

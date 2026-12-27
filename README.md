@@ -72,7 +72,7 @@ pyinstaller scraper_exe.spec --noconfirm   # gera dist/GeradorEditais(.exe)
 - `editais.xlsx` — planilha Excel (mesmas colunas)
 - `editais.html` — página HTML standalone (ordena, filtra, destaca lançamentos recentes)
 
-A coluna **Situação** é calculada a cada exportação pelo prazo: `Aberta`, `Encerrada` (prazo antes do dia da exportação) ou `Sem prazo`. No HTML, os editais com prazo encerrado ficam marcados e escondidos por padrão; o seletor de situação volta a mostrá-los. Nada é apagado do banco.
+A coluna **Situação** é calculada a cada exportação pelo prazo: `Aberta`, `Encerrada` (prazo antes do dia da exportação) ou `Sem prazo`. No HTML, ficam escondidos por padrão os editais com prazo encerrado, os sem prazo lançados há mais de um ano e os sem prazo que a fonte deixou de listar como abertos (CNPq, FINEP e FAPESB); o seletor de situação volta a mostrá-los. Nada é apagado do banco.
 
 A exportação **consolida** documentos do mesmo edital (edital + retificações + resultados) em uma linha. Use `--no-consolidate` para a lista crua.
 
@@ -80,11 +80,13 @@ A exportação **consolida** documentos do mesmo edital (edital + retificações
 
 - **CNPq**: "Publicado em" da página de chamadas abertas.
 - **FINEP**: `dataDePublicacao` da API REST; chamadas publicadas antes de 2025 ficam de fora (a API ainda lista algumas de 2015–2024 como abertas).
-- **FAPESB**: "Publicado" da página do edital + prazo best-effort da página/PDF.
+- **FAPESB**: "Publicado" da página do edital + prazo da página, do PDF do edital e das erratas.
 - **CAPES**: data no nome do arquivo PDF (padrão SEI `DDMMYYYY_...`); sem ela, metadados de criação do PDF — aproximação.
 - **SETEC**: metadados de criação do PDF (`pypdf`) — aproximação.
 
 Os PDFs do gov.br saem pelo endereço `<link>/@@download/file` (o endereço cru devolve a página HTML). Cada rodada consulta até 120 PDFs por fonte entre os registros ainda sem data.
+
+O prazo da **CAPES** e da **SETEC** sai do texto do PDF do edital e das alterações. Confira sempre o edital original.
 
 Registros existentes têm datas vazias preenchidas automaticamente nas execuções seguintes, e o prazo acompanha a fonte (prorrogações).
 

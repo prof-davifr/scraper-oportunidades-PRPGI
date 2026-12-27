@@ -3,7 +3,9 @@
 import asyncio
 import logging
 import re
-from datetime import date
+from datetime import date, timedelta
+
+from crawler.deadlines import find_deadlines
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +36,7 @@ def pdf_creation_date(data: bytes) -> str:
     return ""
 
 
-def pdf_text(data: bytes) -> str:
+def pdf_text(data: bytes, max_pages: int = 15) -> str:
     """Texto das primeiras páginas do PDF, ou vazio quando não dá para ler."""
     try:
         from io import BytesIO
@@ -42,7 +44,7 @@ def pdf_text(data: bytes) -> str:
         from pypdf import PdfReader
 
         reader = PdfReader(BytesIO(data))
-        return "\n".join((pg.extract_text() or "") for pg in reader.pages[:15])
+        return "\n".join((pg.extract_text() or "") for pg in reader.pages[:max_pages])
     except Exception:
         return ""
 
@@ -111,3 +113,58 @@ async def backfill_pdf_dates(client, db, institution: str, limit: int = MAX_PDF_
     filled = sum(await asyncio.gather(*(one(row_id, link) for row_id, link in rows)))
     logger.info("%s: %s/%s registros sem data receberam a data do PDF", institution, filled, len(rows))
     return filled
+
+
+# Só interessam os editais que ainda podem estar abertos
+_DEADLINE_LOOKBACK = timedelta(days=730)
+# O cronograma costuma ficar no fim do edital
+_DEADLINE_MAX_PAGES = 40
+_DEADLINE_ATTEMPTS = 3
+# Documentos que não trazem o prazo de inscrição
+_NO_DEADLINE_DOC_RE = re.compile(r"^\s*(?:lista|rela[çc][ãa]o)\b|lista de inscri|resultado", re.I)
+
+
+async def _download_pdf(client, link: str) -> bytes | None:
+    """Conteúdo do PDF; b"" se ele não existe mais; None se a rede falhou ou veio um bloqueio."""
+    gone = False
+    for url in pdf_download_candidates(link):
+        for attempt in range(_DEADLINE_ATTEMPTS):
+            try:
+                r = await client.get(url)
+            except Exception as exc:
+                logger.debug("PDF %s falhou: %s", url[:80], exc)
+                await asyncio.sleep(attempt)
+                continue
+            if r.status_code == 200 and r.content.startswith(b"%PDF"):
+                return r.content
+            gone = gone or r.status_code in (404, 410)
+            break
+    return b"" if gone else None
+
+
+async def backfill_pdf_deadlines(client, db, institution: str, limit: int = MAX_PDF_LOOKUPS) -> int:
+    """Lê nos PDFs recentes o prazo de inscrição, que o portal não informa.
+
+    Cada documento é lido uma vez: uma alteração do edital chega como outro PDF.
+    Devolve em quantos documentos havia prazo.
+    """
+    since = (date.today() - _DEADLINE_LOOKBACK).isoformat()
+    pending = db.get_deadline_unread(institution, since, limit, lambda title: not _NO_DEADLINE_DOC_RE.search(title))
+    sem = asyncio.Semaphore(_PDF_CONCURRENCY)
+
+    async def one(link: str) -> int:
+        async with sem:
+            data = await _download_pdf(client, link)
+            if data is None:
+                return 0  # tenta de novo na próxima coleta
+            # em outra thread, para a leitura não segurar os downloads
+            text = await asyncio.to_thread(pdf_text, data, _DEADLINE_MAX_PAGES) if data else ""
+        deadlines = find_deadlines(text)
+        db.set_pdf_deadlines(institution, link, deadlines)
+        return int(bool(deadlines))
+
+    found = sum(await asyncio.gather(*(one(link) for link in pending)))
+    db.refresh_pdf_deadlines(institution)
+    if pending:
+        logger.info("%s: prazo encontrado em %s de %s PDFs lidos", institution, found, len(pending))
+    return found

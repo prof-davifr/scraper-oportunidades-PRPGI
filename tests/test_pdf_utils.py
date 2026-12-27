@@ -1,9 +1,11 @@
+from datetime import date, timedelta
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from crawler.pdf_utils import (
     backfill_pdf_dates,
+    backfill_pdf_deadlines,
     fetch_pdf_creation_date,
     pdf_creation_date,
     pdf_download_candidates,
@@ -93,3 +95,49 @@ async def test_backfill_respects_limit(tmp_db):
 
     assert await backfill_pdf_dates(client, tmp_db, "SETEC", limit=2) == 2
     assert client.get.await_count == 2
+
+
+@pytest.mark.asyncio
+async def test_backfill_pdf_deadlines_reads_each_pdf_once(tmp_db, monkeypatch):
+    today = date.today()
+    deadline = today + timedelta(days=30)
+    recent = today.isoformat()
+    tmp_db.add_opportunity_with_result("CAPES", "Edital nº 1", "https://x/a.pdf", pub_date=recent)
+    tmp_db.add_opportunity_with_result("CAPES", "Edital nº 2", "https://x/sem-prazo.pdf", pub_date=recent)
+    tmp_db.add_opportunity_with_result("CAPES", "Lista de inscritos", "https://x/lista.pdf", pub_date=recent)
+    tmp_db.add_opportunity_with_result("CAPES", "Edital antigo", "https://x/antigo.pdf", pub_date="2020-01-01")
+    tmp_db.add_opportunity_with_result("CAPES", "Edital fora do ar", "https://x/cai.pdf", pub_date=recent)
+
+    tmp_db.add_opportunity_with_result("CAPES", "Edital bloqueado", "https://x/captcha.pdf", pub_date=recent)
+
+    requested = []
+
+    async def get(url):
+        requested.append(url)
+        if "cai" in url:
+            raise OSError("conexão interrompida")
+        if "captcha" in url:
+            return _response(200, b"<!doctype html>")
+        return _response(200, b"%PDF " + url.encode())
+
+    text = f"Data limite para submissão das propostas {deadline:%d/%m/%Y}"
+    monkeypatch.setattr("crawler.pdf_utils.pdf_text", lambda data, _pages: text if b"a.pdf" in data else "sem data")
+    monkeypatch.setattr("crawler.pdf_utils.asyncio.sleep", AsyncMock())
+    client = MagicMock()
+    client.get = get
+
+    assert await backfill_pdf_deadlines(client, tmp_db, "CAPES") == 1
+    assert set(requested) == {
+        "https://x/a.pdf",
+        "https://x/sem-prazo.pdf",
+        "https://x/cai.pdf",
+        "https://x/captcha.pdf",
+    }
+    rows = {r["link"]: r for r in tmp_db._fetch_all_rows()}
+    assert rows["https://x/a.pdf"]["deadline"] == f"{deadline:%d/%m/%Y}"
+    assert not rows["https://x/sem-prazo.pdf"]["deadline"]
+
+    # na coleta seguinte, só o que falhou (rede ou bloqueio) é pedido de novo
+    requested.clear()
+    await backfill_pdf_deadlines(client, tmp_db, "CAPES")
+    assert set(requested) == {"https://x/cai.pdf", "https://x/captcha.pdf"}

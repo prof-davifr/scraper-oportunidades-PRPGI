@@ -1,3 +1,5 @@
+from datetime import date
+
 from crawler.consolidate import (
     consolidate_editais,
     extract_ref,
@@ -190,3 +192,50 @@ class TestConsolidate:
         assert len(groups) == 1
         assert groups[0]["docs_count"] == 3
         assert groups[0]["title"].startswith("Edital n° 14/2022")
+
+
+class TestSamePage:
+    def _rows(self, **second):
+        base = {"institution": "FINEP", "link": "https://finep/1", "publication_date": "2026-12-18", "deadline": ""}
+        return [
+            {**base, "id": 1, "title": "– Tecnologias para Reciclagem", "last_seen": "2026-12-18", "delisted": True},
+            {**base, "id": 2, "title": "Finep – Tecnologias para Reciclagem", "last_seen": "2026-12-26", **second},
+        ]
+
+    def test_new_title_replaces_old_one(self):
+        groups = consolidate_editais(self._rows())
+        assert [g["title"] for g in groups] == ["Finep – Tecnologias para Reciclagem"]
+        assert groups[0]["docs_count"] == 1
+        assert groups[0]["delisted"] is False
+
+    def test_different_numbers_stay_apart(self):
+        rows = self._rows(title="Chamada nº 2/2026")
+        rows[0]["title"] = "Chamada nº 1/2026"
+        assert len(consolidate_editais(rows)) == 2
+
+    def test_shared_pdf_is_not_merged(self):
+        rows = self._rows()
+        for r in rows:
+            r.update(institution="CAPES", link="https://capes/x.pdf")
+        assert len(consolidate_editais(rows)) == 2
+
+
+def test_group_deadline_follows_amendment():
+    base = {"institution": "CAPES", "deadline": "02/10/2026"}
+    rows = [
+        {**base, "id": 1, "title": "Edital nº 6/2026 - Amazônia", "link": "a", "publication_date": "2026-03-20"},
+        {**base, "id": 2, "title": "Alteração - Edital nº 6/2026", "link": "b", "publication_date": "2026-11-10"},
+    ]
+    rows[0]["pdf_deadlines"] = "2026-10-02"
+    rows[1]["pdf_deadlines"] = "2026-11-19"
+    (group,) = consolidate_editais(rows, today=date(2026, 11, 1))
+    assert group["deadline"] == "19/11/2026"
+
+
+def test_amendment_without_year_joins_its_edital():
+    rows = [
+        _row("Edital nº 11/2026 - Programa Cátedra Jorge Amado, formato, pdf, 196kb", pub="2026-04-23", id=1),
+        _row("Alteração -Edital nº 11 - Programa Cátedra Jorge Amado, formato, pdf, 177kb", pub="2026-12-24", id=2),
+        _row("Alteração - Edital nº 11 - Outro programa, pdf, 10kb", pub="2026-12-24", id=3),
+    ]
+    assert sorted(g["docs_count"] for g in consolidate_editais(rows)) == [1, 2]

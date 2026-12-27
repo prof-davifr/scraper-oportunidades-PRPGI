@@ -2,6 +2,7 @@ import asyncio
 import logging
 import re
 import sys
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
@@ -15,6 +16,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from crawler.deadlines import current_deadline, find_deadlines, merge_deadlines
 from crawler.pdf_utils import pdf_text
 
 _UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
@@ -54,6 +56,12 @@ _NOT_EDITAL_TITLE = re.compile(r"\bREDA\b")
 
 # PDFs que NÃO são o edital em si (erratas, retificações, resultados, anexos)
 _PDF_SKIP = re.compile(r"errata|retific|resultad|anexo", re.I)
+# Uma errata ou retificação pode trazer o prazo prorrogado
+_PDF_ERRATA = re.compile(r"errata|retific", re.I)
+_MAX_ERRATAS = 4
+
+_LIST_ATTEMPTS = 3
+_LIST_DELAY = 5.0
 
 
 def _extract_deadline(text: str) -> str:
@@ -67,6 +75,18 @@ def _extract_deadline(text: str) -> str:
         if m and int(m.group(1)[-4:]) >= _MIN_DEADLINE_YEAR:
             return m.group(1)
     return ""
+
+
+def _deadlines(text: str) -> list[date]:
+    """Prazos do texto: pelas expressões comuns aos editais ou pelas próprias da FAPESB."""
+    found = find_deadlines(text, _MIN_DEADLINE_YEAR)
+    if found:
+        return found
+    own = _extract_deadline(text)
+    try:
+        return [datetime.strptime(own, "%d/%m/%Y").date()] if own else []
+    except ValueError:
+        return []
 
 
 def _iso(text: str) -> str:
@@ -128,11 +148,23 @@ class FapesbParser:
         self.institution = "FAPESB"
         self.max_items = max_items
 
+    async def _fetch_list(self, client) -> list[dict[str, str]]:
+        """Editais da listagem. O portal às vezes responde sem a tabela: tenta de novo."""
+        for attempt in range(_LIST_ATTEMPTS):
+            if attempt:
+                await asyncio.sleep(_LIST_DELAY * attempt)
+            r = await client.get(self.list_url, headers={"User-Agent": _UA})
+            r.raise_for_status()
+            items = _parse_list(r.text)
+            if items:
+                return items
+        raise RuntimeError("a página de editais não tem a tabela esperada (layout novo?)")
+
     async def _fetch_details(self, client, link: str) -> tuple[str, str]:
         """(data de publicação ISO, prazo de inscrição) da página do edital.
 
-        Best-effort: o prazo sai do corpo da página ou, se preciso, do texto do
-        PDF do edital (cronograma)."""
+        Best-effort: o prazo sai do corpo da página, do PDF do edital e das
+        erratas que prorrogam o cronograma."""
         published = ""
         try:
             r = await client.get(link, headers={"User-Agent": _UA})
@@ -145,19 +177,23 @@ class FapesbParser:
             m = re.search(r"Publicado:\s*(\d{2}/\d{2}/\d{4})", text)
             published = _iso(m.group(1)) if m else ""
 
-            deadline = _extract_deadline(text)
-            if deadline:
-                return published, deadline
-
-            # fallback: PDF do edital (cronograma com datas oficiais)
-            for a in main.select("a[href]"):
-                href = urljoin(link, a["href"])
-                if not re.search(r"\.pdf(\?|$)", href, re.I) or _PDF_SKIP.search(href):
+            # Os prazos da página, do PDF do edital (o primeiro) e das erratas,
+            # que o prorrogam. As erratas vêm em ordem: bastam as últimas.
+            documents = [_deadlines(text)]
+            hrefs = dict.fromkeys(urljoin(link, a["href"]) for a in main.select("a[href]"))
+            pdfs = [h for h in hrefs if re.search(r"\.pdf(\?|$)", h, re.I)]
+            edital = [h for h in pdfs if not _PDF_SKIP.search(h)][:1]
+            erratas = [h for h in pdfs if _PDF_ERRATA.search(h)][-_MAX_ERRATAS:]
+            for href in edital + erratas:
+                try:
+                    pr = await client.get(href, headers={"User-Agent": _UA}, timeout=60)
+                except Exception as e:
+                    logger.debug("FAPESB PDF %s falhou: %s", href, e)
                     continue
-                pr = await client.get(href, headers={"User-Agent": _UA}, timeout=60)
                 if pr.status_code == 200 and pr.content[:5] == b"%PDF-":
-                    return published, _extract_deadline(pdf_text(pr.content))
-                break
+                    documents.append(_deadlines(pdf_text(pr.content, max_pages=40)))
+            current = current_deadline(merge_deadlines(documents))
+            return published, current.strftime("%d/%m/%Y") if current else ""
         except Exception:
             logger.debug("Falha ao obter detalhes FAPESB: %s", link)
         return published, ""
@@ -170,11 +206,7 @@ class FapesbParser:
 
         try:
             async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
-                r = await client.get(self.list_url, headers={"User-Agent": _UA})
-                r.raise_for_status()
-                items = _parse_list(r.text)
-                if not items:
-                    raise RuntimeError("a página de editais não tem a tabela esperada (layout novo?)")
+                items = await self._fetch_list(client)
 
                 known = {_slug(lk): (t, lk) for t, lk in db.get_titles_and_links(self.institution)}
 
