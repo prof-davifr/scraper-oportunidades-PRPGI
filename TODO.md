@@ -4,31 +4,29 @@ Coletor de editais de fomento à pesquisa (CAPES, CNPq, FINEP, FAPESB, SETEC) �
 banco SQLite persistido no repositório, exports CSV/XLSX/HTML e publicação
 diária no GitHub Pages.
 
-_Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos encerrados, Actions em Node 24)_
+_Última atualização: 28/12/2026 (conferência do estado; prazos lidos em PDF em 27/12)_
 
 ---
 
-## Estado atual (31/08/2026)
+## Estado atual (27/12/2026)
 
-- **475 registros** no `oportunidades.db` de `origin/main` (eram 434 em 04/08).
-- Crawl de 31/08 (run `33422299637`, 3m58s): `processed=375 new=0 duplicates=375
-  errors=0`, `db_total=475` — todas as cinco fontes responderam sem erro.
-- **140/475 com data de lançamento**; **43/475 com prazo de inscrição**.
+- **577 registros** no `oportunidades.db` (eram 475 em 31/08).
+- Coleta agendada de 27/12 (run `52143766598`) verde, com o job `fontes`: as cinco
+  fontes responderam no dia.
+- **574/577 com data de lançamento**; **233/577 com prazo de inscrição**.
 
 | Instituição | Registros | Com data | Com prazo |
 |---|---|---|---|
-| CAPES | 346 | 67 | 0 |
-| SETEC | 56 | 0 | 0 |
-| FINEP | 38 | 38 | 25 |
-| FAPESB | 20 | 20 | 7 |
-| CNPq | 15 | 15 | 11 |
+| CAPES | 428 | 428 | 156 |
+| SETEC | 57 | 54 | 6 |
+| FINEP | 36 | 36 | 31 |
+| CNPq | 29 | 29 | 25 |
+| FAPESB | 27 | 27 | 15 |
 
-- Último commit de **código**: 05/08/2026 (`856531d`). De 06/08 para cá o
-  repositório só recebeu commits automáticos de crawl (25 commits).
-- ⚠️ **A cópia local está 27 commits atrás de `origin/main`** — o robô do
-  `crawl.yml` comita banco e exports direto no remoto. Dar `git pull` antes de
-  mexer em qualquer coisa, senão os exports locais (05/08) atropelam os do robô.
-- 46 testes passando (`python -m pytest`); `ruff check .` e `ruff format --check .` limpos.
+- Último commit de **código**: 27/12/2026 (`621f303`), com CI verde.
+- ⚠️ O robô do `crawl.yml` comita banco e exports direto no remoto. Dar
+  `git pull` antes de mexer em qualquer coisa, senão os exports locais atropelam
+  os do robô.
 
 ## Backlog
 
@@ -317,6 +315,7 @@ _Última atualização: 18/10/2026 (sessão: datas por PDF, corte FINEP, prazos 
 | 06/08 a 31/08/2026 | todas (Actions) | Crawl diário automático: 33 execuções, 32 verdes (1 timeout de deploy em 06/08); banco 434 → **475** |
 | 31/08/2026 | todas | processed=375, new=0, duplicates=375, erros=0; db_total=**475** (CAPES 346, SETEC 56, FINEP 38, FAPESB 20, CNPq 15) |
 | 18/10/2026 | banco (`origin/main`) | **507** registros (CAPES 368, SETEC 56, FINEP 41, FAPESB 24, CNPq 18); com data 150, com prazo 50 (40 já vencidos) |
+| 27/12/2026 | banco | **577** registros (CAPES 428, SETEC 57, FINEP 36, CNPq 29, FAPESB 27); com data 574, com prazo 233 |
 
 ## Fonte de referência
 
